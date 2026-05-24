@@ -1,118 +1,146 @@
-import { about } from '../assets/assets.js';
-import {
-  profile1Image as profileImg,
-} from '../assets/assets.js';
-// eslint-disable-next-line no-unused-vars
+import { about, profile1Image as profileImg } from '../assets/assets.js';
 import { motion } from 'framer-motion';
+import { FaShieldAlt, FaTerminal, FaCogs, FaMapMarkerAlt, FaFileDownload, FaHandshake, FaUserShield } from 'react-icons/fa';
 import LazyImage from './LazyImage';
 import GoogleMapsSection from './GoogleMapsSection';
 
 export default function About() {
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3,
-        delayChildren: 0.2,
-      },
-    },
+    visible: { opacity: 1, transition: { staggerChildren: 0.15 } },
   };
 
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.8, y: 30 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: 'easeOut',
-      },
-    },
+  const itemVariants = {
+    hidden: { opacity: 0, y: 15 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
   };
 
-  const textVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: 'easeOut',
-      },
+  // Spécialités techniques réadaptées au rôle d'administrateur cyber et associé
+  const details = [
+    { 
+      icon: <FaShieldAlt />, 
+      title: "Gouvernance & Cybersécurité", 
+      text: "Conception de politiques de sécurité globales, audit d'architectures réseau, gestion d'identités (IAM) et conformité réglementaire." 
     },
-  };
+    { 
+      icon: <FaTerminal />, 
+      title: "Ingénierie DevSecOps", 
+      text: "Intégration native des barrières de sécurité et d'analyses de vulnérabilité au sein des pipelines de déploiement de nos applications." 
+    },
+    { 
+      icon: <FaCogs />, 
+      title: "Maintenance & Résilience", 
+      text: "Supervision continue d'infrastructures critiques, gestion de crises, plans de reprise d'activité (PRA) et maintien en condition opérationnelle." 
+    },
+    { 
+      icon: <FaHandshake />, 
+      title: "Direction & Partenariat", 
+      text: "Co-pilotage de MUAMOKEL AGENCY, arbitrage stratégique et alignement des impératifs cyber avec les objectifs business de nos clients." 
+    },
+  ];
 
   return (
-    <>
-      <motion.section
-        id="about"
-        className="relative pb-20 pt-0 overflow-hidden"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.0 }}
+    <div className="bg-slate-950 pt-24 min-h-screen">
+      <motion.section 
+        className="max-w-6xl mx-auto px-6 pb-20" 
+        initial="hidden" 
+        whileInView="visible" 
+        viewport={{ once: true }} 
         variants={containerVariants}
       >
-      
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          
+          {/* Colonne Gauche : Identité Visuelle Cyber-Tech */}
+          <motion.div className="lg:col-span-4 flex flex-col items-center" variants={itemVariants}>
+            <div className="relative group">
+              
+              {/* Effet halo bleu ciel diffus en arrière-plan */}
+              <div className="absolute -inset-2 bg-gradient-to-br from-sky-500 via-blue-600 to-transparent rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition-all duration-700"></div>
+              
+              {/* Cadre Principal Cyber-Tech */}
+              <div className="relative w-56 h-56 md:w-72 md:h-72 bg-slate-900 border border-sky-500/30 rounded-2xl overflow-hidden p-1.5 shadow-[0_0_30px_rgba(56,189,248,0.1)] group-hover:border-sky-400 transition-colors duration-500">
+                
+                {/* Ligne laser décorative animée en arrière-plan */}
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[bounce_2s_infinite] transition-opacity"></div>
+                
+                {/* Conteneur interne de l'image */}
+                <div className="w-full h-full rounded-xl overflow-hidden border border-slate-950 bg-slate-950">
+                  <LazyImage 
+                    src={profileImg} 
+                    alt="Nono Kimbangu" 
+                    className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-700 ease-out grayscale-[20%] group-hover:grayscale-0" 
+                    style={{ objectPosition: 'center 10%' }} 
+                  />
+                </div>
+                
+                {/* Grille HUD overlay subtile style cockpit */}
+                <div className="absolute inset-0 pointer-events-none border border-sky-500/10 rounded-xl m-1.5 bg-gradient-to-b from-sky-500/[0.02] to-transparent"></div>
+              </div>
+              
+              {/* Badge d'administration de sécurité repositionné et épuré */}
+              <div className="absolute -bottom-3 -right-3 bg-slate-950 border border-sky-500/40 p-3.5 rounded-xl text-sky-400 shadow-xl shadow-black/80 transition-all duration-300 group-hover:border-sky-400 group-hover:text-white">
+                <FaUserShield size={20} />
+              </div>
+            </div>
 
-        {/* Content */}
-        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
-          <motion.div
-            variants={imageVariants}
-            whileHover={{
-              scale: 1.08,
-              rotate: [0, -3, 3, 0],
-              transition: { duration: 0.3 },
-            }}
-          >
-            <LazyImage
-              src={profileImg}
-              alt="Profil"
-              className="w-48 h-48 md:w-64 md:h-64 rounded-full object-cover mb-10 shadow-lg border-4 border-purple hover:scale-105 transition-transform duration-300"
-               style={{ objectPosition: 'center 10%' }}
-              placeholder={
-                <div className="w-48 h-48 md:w-64 md:h-64 rounded-full bg-gradient-to-br from-purple/20 to-pink/20 animate-pulse border-4 border-purple mb-10 shadow-lg" />
-              }
-            />
+            {/* Carte d'identité professionnelle */}
+            <div className="mt-8 text-center bg-slate-900/30 p-6 rounded-xl border border-slate-900 w-full backdrop-blur-md">
+              <h3 className="text-white font-black text-2xl mb-1 tracking-tighter uppercase">Nono Kimbangu</h3>
+              <p className="text-sky-400 font-mono text-xs uppercase tracking-[0.15em] font-bold">Cyber Security Admin // Partner</p>
+              
+              <div className="mt-4 pt-4 border-t border-slate-900 flex items-center justify-center gap-2 text-slate-400 text-sm font-medium">
+                <FaMapMarkerAlt className="text-sky-400" /> Kinshasa, RDC (HQ)
+              </div>
+              
+              <button className="mt-6 flex items-center justify-center gap-2 w-full py-3 bg-slate-900 border border-slate-800 hover:border-sky-500/30 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all duration-300 font-mono tracking-wide">
+                <FaFileDownload /> EXPÉDIER LE CV TECHNIQUE
+              </button>
+            </div>
           </motion.div>
-          <motion.h2
-            className="text-3xl md:text-4xl font-bold text-center mb-6"
-            variants={textVariants}
-          >
-            <span className="text-4xl md:text-4xl font-extrabold mt-12 bg-gradient-to-r from-red-700 to-red-300 to-red-200">
-              À propos de moi
-            </span>
-          </motion.h2>
-          <motion.p
-            className="text-lg text-gray-400 text-center leading-relaxed max-w-4xl mb-6"
-            variants={textVariants}
-          >
-            {about}
-          </motion.p>
-          <motion.div
-            className="text-base md:text-lg text-gray-400 border-t border-gray-300  text-center max-w-2xl space-y-4"
-            variants={textVariants}
-          >
-            <p className='"border border-purple/40"'>
-              <strong>Expertise complète :</strong> Louiscar.CRP offre une gamme complète de services en relations publiques et en maintenance système, assurant la visibilité de votre marque tout en garantissant la performance et la sécurité de vos infrastructures IT.
-            </p>
-            <p className='"border border-purple/40"'>
-              <strong>Mes cértifications:</strong> Je suis certifié en gestion de projet (PMP), en sécurité informatique (CEH), et en administration système (Linux+), ce qui me permet d’apporter une expertise technique solide à mes fonctions de chargé de relations publiques.
-            </p>
-            <p className='"border border-purple/40"'>
-              <strong>Accompagnement personnalisé :</strong> J'accompagne chaque client dans la définition de sa stratégie de communication et de maintenance, en proposant des solutions sur mesure adaptées à leurs besoins spécifiques et à leur secteur d’activité.
-            </p>
-            <p className='"border border-purple/40"'>
-              <strong>Engagement qualité :</strong> Je respecte les délais et les budgets, tout en assurant une communication transparente et régulière avec mes clients pour garantir leur satisfaction à chaque étape du projet.
-            </p>
-            <p>
-              <strong>Contactez-moi</strong> pour un devis gratuit, une démonstration, ou un rendez-vous dans nos bureaux à Kinshasa. Votre transformation digitale commence ici !
-            </p>
-          </motion.div>
+
+          {/* Colonne Droite : Dossier d'Expertise */}
+          <div className="lg:col-span-8">
+            <motion.div variants={itemVariants}>
+              <h2 className="text-4xl md:text-6xl font-black text-white mb-6 uppercase tracking-tighter leading-none">
+                Gouvernance <br />
+                <span className="text-sky-400">Stratégique</span>
+              </h2>
+              <p className="text-slate-300 text-base md:text-lg leading-relaxed mb-10 text-justify font-medium">
+                {about || "Administrateur en cybersécurité et associé au sein de MUAMOKEL AGENCY. Mon rôle consiste à concevoir des architectures informatiques imperméables aux attaques, à auditer les processus de développement et à piloter la résilience de nos solutions cloud afin de garantir une intégrité numérique totale à nos partenaires."}
+              </p>
+            </motion.div>
+
+            {/* Grille des spécialités techniques Bleu Ciel / Anthracite */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {details.map((item, index) => (
+                <motion.div 
+                  key={index} 
+                  variants={itemVariants} 
+                  className="p-6 bg-slate-900/10 border border-slate-900 rounded-xl hover:border-sky-500/20 hover:bg-slate-900/40 transition-all duration-300 group"
+                >
+                  <div className="text-sky-400 text-2xl mb-4 group-hover:scale-105 transition-transform">{item.icon}</div>
+                  <h4 className="text-white font-bold text-lg mb-2 uppercase tracking-tight font-mono">{item.title}</h4>
+                  <p className="text-slate-400 text-sm leading-relaxed font-medium">{item.text}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Devise Opérationnelle d'expert */}
+            <motion.div variants={itemVariants} className="mt-12 p-8 bg-slate-900/20 border-l-2 border-sky-400 rounded-r-xl" >
+              <h5 className="text-sky-400 font-mono uppercase text-[10px] tracking-widest mb-2 font-bold">Protocole de Vigilance</h5>
+              <p className="text-slate-200 italic text-lg font-serif">
+                "La sécurité n'est pas un obstacle au développement, c'est l'armure qui permet d'avancer plus vite, plus loin et sans compromis."
+              </p>
+            </motion.div>
+          </div>
+
         </div>
       </motion.section>
-      <GoogleMapsSection />
-    </>
+
+      {/* Séparateur et section carte */}
+      <div className="border-t border-slate-900/60 shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
+        <GoogleMapsSection />
+      </div>
+    </div>
   );
 }

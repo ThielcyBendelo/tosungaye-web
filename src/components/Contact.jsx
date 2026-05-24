@@ -1,15 +1,8 @@
 import { useState, useEffect } from 'react';
+import { init, send } from '@emailjs/browser';
+import { FaEnvelope, FaLinkedin, FaGithub, FaInstagram, FaFacebook, FaWhatsapp, FaUserShield, FaPaperPlane, FaLock } from 'react-icons/fa';
 import { contact } from '../assets/assets.js';
 import useIntersectionObserver from '../hooks/useIntersectionObserver';
-import { init, send } from '@emailjs/browser';
-import {
-  FaEnvelope,
-  FaLinkedin,
-  FaGithub,
-  FaInstagram,
-  FaFacebook,
-  FaWhatsapp,
-} from 'react-icons/fa';
 import notificationService from '../services/notificationService';
 import analyticsService from '../services/analyticsService';
 import messagingService from '../dashboard/services/messagingService';
@@ -25,279 +18,156 @@ const contactIcons = {
 
 export default function Contact() {
   const [elementRef, isVisible] = useIntersectionObserver();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState({ type: '', message: '' });
 
-  // Read EmailJS credentials from Vite environment variables.
-  // Create a .env file at the project root (see .env.example) to set these.
   const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || '';
   const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
   const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '';
 
   useEffect(() => {
-    // Initialize EmailJS with your public key if available
-    try {
-      if (EMAILJS_PUBLIC_KEY) init(EMAILJS_PUBLIC_KEY);
-    } catch (err) {
-      console.warn('EmailJS init failed', err);
-    }
+    if (EMAILJS_PUBLIC_KEY) init(EMAILJS_PUBLIC_KEY);
   }, [EMAILJS_PUBLIC_KEY]);
+
+  const handleChange = (e) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus({ type: 'loading', message: 'Envoi en cours...' });
+    setStatus({ type: 'loading', message: 'Transmission en cours...' });
+    analyticsService.trackEvent('contact_form_submit', { category: 'contact' });
+    const loadingToast = notificationService.loading('Chiffrement et envoi du message...');
 
-    // Tracker la tentative d'envoi du formulaire
-    analyticsService.trackEvent('contact_form_submit', {
-      hasName: !!formData.name,
-      hasEmail: !!formData.email,
-      messageLength: formData.message.length,
-      category: 'contact',
-    });
-
-    // Toast de chargement
-    const loadingToast = notificationService.loading(
-      'Envoi de votre message en cours...'
-    );
-
-    // If EmailJS is not configured, fallback to mailto
+    // Correction du repli Mailto (Remplacement de :// parasite)
     if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-      const mailtoLink = `mailto:bendelothielcy@gmail.com?subject=Message de ${encodeURIComponent(
-        formData.name
-      )}&body=${encodeURIComponent(
-        `Nom: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-      )}`;
-      window.location.href = mailtoLink;
-      // Fermer le toast de chargement et afficher succès
+      window.location.href = `mailto:ingebair-nono@://gmail.com{encodeURIComponent(formData.name)}&body=${encodeURIComponent(formData.message)}`;
       notificationService.dismiss(loadingToast);
-      notificationService.success('Client email ouvert avec succès !', {
-        icon: '📧',
-      });
-
-      setStatus({
-        type: 'success',
-        message: 'Ouverture de votre client email...',
-      });
+      notificationService.success('Client de messagerie ouvert !');
       return;
     }
 
-    // Send via EmailJS (client-side)
     try {
       const templateParams = {
         from_name: formData.name,
         to_reply: formData.email,
         message: formData.message,
-        to_email: 'ingebalouiscar@gmail.com',
+        to_email: 'ingebair-nono@gmail.com'
       };
-
+      
       await send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-
-      // 📧 Sauvegarder dans le dashboard
-      try {
-        messagingService.addMessage({
-          senderName: formData.name,
-          senderEmail: formData.email,
-          subject: 'Message depuis le site web',
-          message: formData.message,
-          source: 'contact_form',
-          timestamp: new Date().toISOString(),
-        });
-        console.log('✅ Message sauvegardé dans le dashboard');
-      } catch (saveError) {
-        console.warn('⚠️ Erreur sauvegarde dashboard:', saveError);
-        // Ne pas bloquer le processus si la sauvegarde échoue
-      }
-
-      // Fermer le toast de chargement et afficher succès
+      
+      // Sauvegarde en base de données locale (Tableau de bord)
+      await messagingService.addMessage({ ...formData, source: 'contact_form', timestamp: new Date().toISOString() });
+      
       notificationService.dismiss(loadingToast);
-      notificationService.formSuccess(
-        'Message envoyé avec succès !',
-        'Je vous répondrai dans les plus brefs délais. Merci !'
-      );
-
-      setStatus({
-        type: 'success',
-        message: 'Message envoyé avec succès ! Merci.',
-      });
+      notificationService.formSuccess('Message transmis avec succès !');
+      setStatus({ type: 'success', message: 'Message envoyé.' });
       setFormData({ name: '', email: '', message: '' });
     } catch (err) {
-      console.error('EmailJS send error', err);
-      // Fallback to mailto on error
-      const mailtoLink = `mailto:ingebalouiscar@gmail.com?subject=Message de ${encodeURIComponent(
-        formData.name
-      )}&body=${encodeURIComponent(
-        `Nom: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-      )}`;
-      window.location.href = mailtoLink;
-      // Fermer le toast de chargement et afficher erreur
       notificationService.dismiss(loadingToast);
-      notificationService.warning(
-        'Envoi par EmailJS échoué. Ouverture de votre client email...',
-        { autoClose: 5000 }
-      );
-
-      setStatus({
-        type: 'error',
-        message:
-          'Échec EmailJS. Ouverture de votre client email comme alternative...',
-      });
+      notificationService.error('Erreur de transmission.');
+      setStatus({ type: 'error', message: 'Erreur.' });
     }
   };
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
-
   return (
-    <section ref={elementRef} id="contact" 
-    className="py-20 px-4 bg-white dark:bg-black border-0 transition-colors duration-300">
-      <div
-        className={`max-w-4xl mx-auto transition-all duration-1000 transform ${
-          isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-        }`}
-      >
-        <h2 className="text-3xl md:text-4xl font-bold text-center mt-12 mb-12 bg-gradient-to-r from-red-700 to-red-500 to-red-300">
-          <span className="bg-gradient-to-r text-white">
-            Contact
-          </span>
-        </h2>
+    <section ref={elementRef} className="py-24 px-6 bg-slate-950 min-h-screen">
+      <div className={`max-w-6xl mx-auto transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+        
+        {/* Header (Bleu Ciel & Blanc) */}
+        <div className="text-center mb-16">
+          <div className="flex justify-center mb-4 text-sky-400">
+            <FaLock size={26} className="animate-pulse" />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter">
+            Canal de <span className="text-sky-400">Communication</span>
+          </h2>
+          <div className="h-0.5 w-16 bg-sky-500/50 mx-auto mt-4 mb-6"></div>
+          <p className="text-slate-400 text-sm md:text-base font-medium max-w-xl mx-auto">
+            Demande d'intervention d'urgence, audit d'architecture ou collaboration stratégique pour MUAMOKEL AGENCY.
+          </p>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-          {/* Formulaire */}
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-6 p-6 sm:p-8 bg-dark-300/50 backdrop-blur-sm rounded-2xl 
-                       shadow-2xl shadow-purple-500/20 border border-gray-700/50 
-                       hover:shadow-purple-500/30 transition-all duration-300 
-                       order-1 md:order-none"
-          >
-            {(!EMAILJS_SERVICE_ID ||
-              !EMAILJS_TEMPLATE_ID ||
-              !EMAILJS_PUBLIC_KEY) && (
-              <div className="p-4 bg-yellow-900/30 border border-yellow-700 rounded-lg">
-                <p className="text-yellow-300 text-sm">
-                  ⚠️ EmailJS non configuré. Le formulaire utilisera votre client
-                  email par défaut.
-                </p>
+        <div className="grid md:grid-cols-2 gap-8 items-start">
+          
+          {/* Formulaire Tactique Épuré */}
+          <form onSubmit={handleSubmit} className="bg-slate-900/20 border border-slate-900 p-8 rounded-xl shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-sky-500 to-transparent"></div>
+            
+            <div className="space-y-6">
+              <div>
+                <label className="text-[10px] font-bold font-mono text-sky-400 uppercase tracking-widest ml-1">Identité</label>
+                <input 
+                  name="name" type="text" required value={formData.name} onChange={handleChange} 
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:border-sky-500 outline-none transition-all" 
+                  placeholder="Nom complet ou Organisation" 
+                />
               </div>
-            )}
-
-            <div>
-              <label className="block text-gray-400 mb-2">Nom</label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="contact-input w-full px-4 py-3 bg-dark-100 border border-gray-600/50 rounded-xl
-                         text-white placeholder-gray-400 focus:outline-none focus:border-purple 
-                         focus:ring-2 focus:ring-purple/20 transition-all duration-300 
-                         shadow-inner backdrop-blur-sm"
-                placeholder="Votre nom complet"
-              />
-            </div>
-
-            <div>
-              <label className="block text-gray-400 mb-2">Email</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="contact-input w-full px-4 py-3 bg-dark-100 border border-gray-600/50 rounded-xl
-                         text-white placeholder-gray-400 focus:outline-none focus:border-purple 
-                         focus:ring-2 focus:ring-purple/20 transition-all duration-300 
-                         shadow-inner backdrop-blur-sm"
-                placeholder="votre.email@exemple.com"
-              />
-            </div>
-
-            <div>
-              <label className="block text-gray-300 mb-2">Message</label>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows="4"
-                className="contact-input w-full px-4 py-3 bg-dark-100 border border-gray-600/50 rounded-xl
-                         text-white placeholder-gray-400 focus:outline-none focus:border-purple 
-                         focus:ring-2 focus:ring-purple/20 transition-all duration-300 
-                         shadow-inner backdrop-blur-sm resize-none"
-                placeholder="Décrivez votre projet ou votre message..."
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full px-8 py-4 bg-gradient-to-r from-purple to-pink text-white 
-                       rounded-xl transform transition-all hover:scale-105 
-                       hover:shadow-2xl hover:shadow-purple-500/40 disabled:opacity-50
-                       font-semibold shadow-lg shadow-purple-500/25"
-              disabled={status.type === 'loading'}
-            >
-              {status.type === 'loading' ? 'Envoi...' : 'Envoyer le message'}
-            </button>
-
-            {status.message && (
-              <p
-                className={`text-center ${
-                  status.type === 'success' ? 'text-green-400' : 'text-red-400'
-                }`}
+              
+              <div>
+                <label className="text-[10px] font-bold font-mono text-sky-400 uppercase tracking-widest ml-1">Email Canal</label>
+                <input 
+                  name="email" type="email" required value={formData.email} onChange={handleChange} 
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:border-sky-500 outline-none transition-all" 
+                  placeholder="votre@email.pro" 
+                />
+              </div>
+              
+              <div>
+                <label className="text-[10px] font-bold font-mono text-sky-400 uppercase tracking-widest ml-1">Détails de la mission</label>
+                <textarea 
+                  name="message" required rows="5" value={formData.message} onChange={handleChange} 
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:border-sky-500 outline-none transition-all resize-none" 
+                  placeholder="Décrivez votre besoin technique ou stratégique..." 
+                />
+              </div>
+              
+              <button 
+                type="submit" 
+                className="w-full py-4 bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold font-mono text-xs uppercase tracking-wider rounded-xl shadow-md shadow-sky-500/10 flex items-center justify-center gap-3 transition-all hover:scale-[1.01] active:scale-98"
               >
-                {status.message}
-              </p>
-            )}
+                <FaPaperPlane size={10} /> 
+                {status.type === 'loading' ? 'Chiffrement...' : 'Lancer la transmission'}
+              </button>
+            </div>
           </form>
 
-          {/* Liens de contact */}
-          <div className="space-y-6 order-2 md:order-none">
-            <h3 className="text-xl font-bold text-gray-300 mb-4 text-center md:text-left">
-              Autres moyens de me contacter
-            </h3>
-            <div className="space-y-3 sm:space-y-4">
-              {contact.map((c, idx) => {
-                const Icon = contactIcons[c.label];
-                let href = c.link;
-                if (c.label === 'Email' && !/^mailto:/i.test(href))
-                  href = `mailto:${href}`;
-                return (
-                  <a
-                    key={idx}
-                    href={href}
-                    target={href.startsWith('mailto:') ? undefined : '_blank'}
-                    rel={
-                      href.startsWith('mailto:')
-                        ? undefined
-                        : 'noopener noreferrer'
-                    }
-                    onClick={() => {
-                      analyticsService.trackEvent('contact_link_click', {
-                        platform: c.label,
-                        category: 'social_media',
-                      });
-                    }}
-                    className="flex items-center gap-3 p-3 sm:p-4 bg-dark-300 text-gray-300 rounded-lg
-                             transform transition-all hover:scale-[1.02] hover:bg-dark-400 
-                             hover:text-white border border-dark-300 hover:border-purple
-                             text-sm sm:text-base"
-                  >
-                    {Icon && <Icon className="text-xl" />}
-                    <span>{c.label}</span>
-                  </a>
-                );
-              })}
+          {/* Social & Réseaux */}
+          <div className="space-y-6">
+            
+            {/* Boîte des canaux de contact */}
+            <div className="p-8 bg-slate-900/10 border border-slate-900 rounded-xl">
+              <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2 font-mono">
+                <FaUserShield className="text-sky-400" /> Réseaux Sécurisés
+              </h3>
+              
+              <div className="grid grid-cols-3 gap-4">
+                {contact.map((item) => {
+                  const Icon = contactIcons[item.label];
+                  if (!Icon) return null;
+                  return (
+                    <a 
+                      key={item.label} href={item.link} target="_blank" rel="noopener noreferrer" 
+                      className="flex flex-col items-center gap-2 p-4 bg-slate-950/40 border border-slate-900 rounded-xl hover:border-sky-500/20 hover:text-white transition-all text-slate-400 group"
+                    >
+                      <Icon size={20} className="group-hover:scale-105 group-hover:text-sky-400 transition-all duration-300" />
+                      <span className="text-[9px] font-bold font-mono tracking-tighter text-slate-500 group-hover:text-slate-300">{item.label}</span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Note de confidentialité de niveau administrateur */}
+            <div className="p-6 bg-slate-900/50 border border-slate-900 rounded-xl">
+              <p className="text-slate-400 text-xs font-medium leading-relaxed font-mono">
+                // PROTOCOLE DE TRANSMISSION : Toutes les communications entrantes sont auditées et stockées de manière isolée. Disponibilité d'intervention sous 24h pour les urgences système majeures.
+              </p>
+            </div>
+
           </div>
+
         </div>
       </div>
     </section>

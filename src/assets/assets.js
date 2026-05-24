@@ -1,201 +1,53 @@
 // Chemins des images - fichiers servis depuis le dossier public/
-export const projet1 = '/images/projet1.jpg';
-export const projet2 = '/images/projet2.png';
-export const projet3 = '/images/projet3.jpg';
-export const projet4 = '/images/projet4.jpg';
-export const projet5 = '/images/projet5.webp';
-export const projet6 = '/images/projet6.jpg';
-export const predictiveMaintenance = '/images/predictive-maintenance.png';
-export const profileImage = '/images/louiscar.jpeg';
-export const profile1Image = '/images/louiscar.jpeg';
+export const profileImage = '/images/nono_pro.jpeg';
+export const profile1Image = '/images/nono_about.jpeg';
 export const bgImage = '/images/background.jpg';
-export const programmationImage = '/images/image.programmation2.jpg';
-export const reactLogo = '/images/react.svg';
-export const logoImage = '/images/logolouiscar.jpeg';
-export const logoImages = '/images/logolouiscar.jpeg';
+export const logoImage = '/images/logo_no.jpeg';
+export const logoImages = '/images/logo-no.jpeg';
 
-export const about =
-  "Expert en relations publiques doté d'une solide expertise en maintenance système, j'assure la synergie entre la performance technique de nos outils et le rayonnement de notre agence. Mon rôle : garantir que nos systèmes ne tombent jamais et que nos partenariats ne cessent de croître.";
+export const about = "Administrateur en Cybersécurité et Associé au sein de MUAMOKEL AGENCY. Je combine une gouvernance technique de haut niveau avec une vision stratégique de la résilience informatique. Mon rôle consiste à concevoir des architectures applicatives imperméables aux menaces, à manager l'intégration SecOps et à piloter la protection des infrastructures critiques afin de garantir une intégrité numérique absolue à nos partenaires.";
 
-export const skills = [
-  'Négociation',
-  'Communication de crise',
-  'Vulgarisation technique',
-  'Gestion de projet',
 
-  // Systèmes et réseaux
- 
-  'Administration Linux/Windows',
-  'Docker',
-  'gestion de serveurs Cloud (AWS/Vercel/DigitalOcean)',
-  'Monotoring (Prometheus, Grafana)',
 
-  // Communication
-  'Rédaction de communiqués',
-  'Réseaux sociaux professionnels (LinkedIn)',
-  'Organisation d/événements IT.',
-
-  // Sécurité
-  'Audits de sécurité système', 
-  'Gestion des sauvegardes',
-  'Protocoles de protection des données (RGPD)', 
-];
 
 export const experiences = [
   {
-    role: 'Communication & Image',
-    company: 'Muamokel Agency',
-    year: '2026-Présent',
-    type: 'Stratégie de communication externe',
-    description:
-      "Concevoir et diffuser le narratif de l'agence (expertises en code, nouvelles technologies, transformation digitale) auprès des médias et des partenaires.",
-  },
-
-  {
-    role: 'Communication & Image',
-    company: 'Muamokel Agency',
-    year: '2025-Présent',
-    type: 'Événementiel et Presse ',
-    description:
-      "Organiser des webinaires, des conférences ou des lancements de produits informatiques et rédiger des communiqués de presse ciblés.",
-  },
-
-  {
-    role: 'Communication & Image',
-    company: 'Muamokel Agency',
-    year: '2025-Présent',
-    type: 'Veille et Gestion de crise',
-    description:
-      " Anticiper les risques de réputation liés à des bugs ou des cyberattaques et mettre en place des plans de communication de crise. ",
-  },
-
-  {
-    role: 'Support & Infrastructure',
-    company: 'Mwamokel Agency',
-    year: '2025-Présent',
-    type: 'Entretien du parc informatique',
-    description:
-      "Installer, configurer et mettre à jour le matériel (serveurs, PC) et les licences logicielles nécessaires au développement.",
+    role: 'Cybersecurity Administrator & Partner',
+    company: 'MUAMOKEL AGENCY',
+    year: '2023 - Présent',
+    type: 'cyber', // Déclenche l'icône de bouclier (FaShieldAlt)
+    description: 'Co-pilotage stratégique de l\'agence et direction de la cellule de défense numérique. Déploiement de politiques de sécurité globales, durcissement des systèmes informatiques, audit du code et mise en place d\'architectures réseaux imperméables (ZTA) pour protéger les actifs de nos clients.',
   },
   {
-    role: 'Support & Infrastructure',
-    company: 'Mwamokel Agency',
-    year: '2023-Présent',
-    type: 'Sécurité et Sauvegarde',
-    description:
-      'Mettre en place des solutions de cybersécurité, gérer les VPN, les certificats SSL et assurer la pérennité des données par des sauvegardes régulières.',
+    role: 'Directeur des Infrastructures Systèmes & Cloud',
+    company: 'MUAMOKEL AGENCY',
+    year: '2024 - Présent',
+    type: 'sysadmin', // Déclenche l'icône de serveur (FaServer)
+    description: 'Supervision et administration avancée d\'infrastructures serveurs et environnements Cloud critiques (AWS, Azure, architectures hybrides). Orchestration des conteneurs applicatifs et maintien en condition opérationnelle (MCO) de l\'ensemble de la chaîne de développement de l\'agence.',
   },
   {
-    role: 'Support & Infrastructure',
-    company: 'Mwamokel Agency',
-    year: '2025-Présent',
-    type: 'Support technique (Helpdesk)',
-    description:
-      "Diagnostiquer et réparer les pannes réseaux ou hardware pour minimiser les interruptions de service.",
+    role: 'Auditeur DevSecOps & Résilience IT',
+    company: 'MUAMOKEL AGENCY',
+    year: '2025 - Présent',
+    type: 'security', // Déclenche l'icône de bouclier (FaShieldAlt)
+    description: 'Automatisation des contrôles de sécurité directement au sein des pipelines de déploiement (CI/CD). Gestion des plans de continuité et de reprise d\'activité (PCA/PRA) post-incident pour garantir une tolérance aux pannes absolue sur les solutions logicielles livrées.',
   },
-
- {
-    role: 'Support & Infrastructure',
-    company: 'Mwamokel Agency',
-    year: '2025-Présent',
-    type: 'Gestion des accès Cloud :',
-    description:
-      "Administrer les services Cloud (Office 365, AWS, Azure) pour garantir l'accessibilité des projets n'importe où.",
+  {
+    role: 'Gestionnaire des Risques & Gouvernance Cyber',
+    company: 'MUAMOKEL AGENCY',
+    year: '2025 - Présent',
+    type: 'contract', // Déclenche l'icône de poignée de main (FaHandshake)
+    description: 'Évaluation des vulnérabilités technologiques de l\'agence et de ses partenaires selon les standards internationaux. Traduction technique des risques cyber en stratégies business afin d\'assurer la conformité réglementaire et la confiance des investisseurs.',
   },
-
+  {
+    role: 'Pilote de la Stratégie d\'Innovation Sécurisée',
+    company: 'MUAMOKEL AGENCY',
+    year: '2026 - Présent',
+    type: 'freelance', // Déclenche l'icône de poignée de main (FaHandshake)
+    description: 'Définition de la roadmap technologique "Security by Design" de l\'agence. Valorisation de notre expertise en développement sécurisé auprès de grands comptes et pilotage technique des partenariats d\'infrastructures complexes en Afrique et à l\'international.'
+  }
 ];
 
-export const projets = [
-  {
-    titre: 'Portfolio React',
-    description: 'Site personnel pour présenter mes projets et compétences.',
-    image: projet1,
-    lienDemo: 'https://github.com/ThielcyBendelo',
-    lienGithub: 'https://github.com/ThielcyBendelo',
-    technologies: ['React', 'Tailwind', 'JavaScript'],
-    fonctionnalites: [
-      'Design responsive et moderne',
-      'Animations fluides avec Framer Motion',
-      'Navigation intuitive',
-      'Optimisé pour les performances',
-    ],
-  },
-  {
-    titre: 'Application Todo',
-    description:
-      'Gestion de tâches avec React et localStorage pour une productivité optimale.',
-    image: projet2,
-    lienDemo: 'https://github.com/ThielcyBendelo/todo',
-    lienGithub: 'https://github.com/ThielcyBendelo/todo',
-    technologies: ['React', 'LocalStorage', 'JavaScript'],
-    fonctionnalites: [
-      'Ajout et suppression de tâches',
-      'Marquage comme terminé',
-      'Sauvegarde locale',
-      'Interface utilisateur intuitive',
-    ],
-  },
-  {
-    titre: 'E-commerce Platform',
-    description:
-      'Plateforme de commerce électronique moderne et responsive avec gestion complète des produits.',
-    image: projet3,
-    lienDemo: 'https://github.com/ThielcyBendelo/ecommerce',
-    lienGithub: 'https://github.com/ThielcyBendelo/ecommerce',
-    technologies: ['React', 'Node.js', 'MongoDB'],
-    fonctionnalites: [
-      'Catalogue de produits dynamique',
-      "Panier d'achat interactif",
-      'Gestion des commandes',
-      'Système de paiement sécurisé',
-    ],
-  },
-  {
-    titre: 'Digital Transformation',
-    description:
-      'Solution de transformation numérique pour entreprises avec intelligence artificielle intégrée.',
-    image: projet4,
-    lienDemo: 'https://github.com/ThielcyBendelo/digital-transform',
-    lienGithub: 'https://github.com/ThielcyBendelo/digital-transform',
-    technologies: ['React', 'Cloud', 'AI'],
-    fonctionnalites: [
-      'Analyse de données avancée',
-      'Tableaux de bord interactifs',
-      'Intégration cloud native',
-      'Intelligence artificielle',
-    ],
-  },
-  {
-    titre: 'Système de Maintenance',
-    description:
-      'Application de gestion de maintenance préventive avec IoT et surveillance en temps réel.',
-    image: predictiveMaintenance,
-    lienDemo: 'https://github.com/ThielcyBendelo/maintenance',
-    lienGithub: 'https://github.com/ThielcyBendelo/maintenance',
-    technologies: ['React', 'Python', 'IoT'],
-    fonctionnalites: [
-      'Surveillance IoT en temps réel',
-      'Maintenance prédictive',
-      'Alertes automatiques',
-      'Rapports détaillés',
-    ],
-  },
-  {
-    titre: 'Formation Tech',
-    description:
-      "Plateforme d'apprentissage en ligne pour développeurs avec cours interactifs et certifications.",
-    image: projet6,
-    lienDemo: 'https://github.com/monportfolio/formation',
-    lienGithub: 'https://github.com/monportfolio/formation',
-    technologies: ['React', 'Express', 'MongoDB'],
-    fonctionnalites: [
-      'Cours interactifs et vidéos',
-      'Système de progression',
-      'Certifications en ligne',
-      "Communauté d'apprentissage",
-    ],
-  },
-];
 
 export const works = [
   // 'Direction de projet e-commerce multilingue (équipe de 10 développeurs)',
@@ -207,19 +59,19 @@ export const works = [
 ];
 
 export const contact = [
-  { label: 'Email', link: 'ingebalouiscar@gmail.com' },
+  { label: 'Email', link: 'ingebair-nono@gmail.com' },
   {
     label: 'LinkedIn',
-    link: 'https://linkedin.com/in/louiscar-699734222?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
+    link: 'https://linkedin.com/in/ir-nono-699734222?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
   },
   // { label: 'GitHub', link: 'https://github.com/' },
   {
     label: 'Instagram',
-    link: 'https://instagram.com/louiscarfernandez?igsh=MjB3ODdzMDI4dGto',
+    link: 'https://instagram.com/ir-nonofernandez?igsh=MjB3ODdzMDI4dGto',
   },
   {
     label: 'Facebook',
-    link: 'https://facebook.com/louiscar.fernandez',
+    link: 'https://facebook.com/ir-nono.fernandez',
   },
   // {
   //   label: 'WhatsApp',

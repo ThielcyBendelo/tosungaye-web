@@ -1,143 +1,130 @@
-import { skills } from '../assets/assets.js';
-import {
-  FaReact,
-  FaHtml5,
-  FaCss3Alt,
-  FaNodeJs,
-  FaGitAlt,
-} from 'react-icons/fa';
-import { SiJavascript } from 'react-icons/si';
-import { MdDevices } from 'react-icons/md';
-// eslint-disable-next-line no-unused-vars
+import React from 'react';
 import { motion } from 'framer-motion';
+import { FaShieldAlt, FaTerminal, FaNetworkWired, FaServer, FaLock, FaUserShield } from 'react-icons/fa';
 
-// Map skill label -> icon component
-const skillIcons = {
-  JavaScript: SiJavascript,
-  React: FaReact,
-  HTML: FaHtml5,
-  CSS: FaCss3Alt,
-  'Node.js': FaNodeJs,
-  Git: FaGitAlt,
-  'Responsive Design': MdDevices,
-};
+const skillCategories = [
+  {
+    title: "Cybersécurité & Défense",
+    icon: <FaShieldAlt className="text-sky-400" />,
+    skills: [
+      { name: "Pentesting (OWASP Top 10)", level: 85 },
+      { name: "Cryptographie & Chiffrement", level: 75 },
+      { name: "Analyse de Vulnérabilités", level: 70 },
+      { name: "Gouvernance & Gestion des Incidents", level: 90 }
+    ]
+  },
+  {
+    title: "Maintenance & Systèmes",
+    icon: <FaServer className="text-sky-400" />,
+    skills: [
+      { name: "Administration Linux / Windows Server", level: 95 },
+      { name: "Virtualisation & Conteneurs (Docker)", level: 80 },
+      { name: "Sauvegarde & Plans de Reprise (PRA)", level: 90 },
+      { name: "Maintien en Condition Opérationnelle", level: 85 }
+    ]
+  },
+  {
+    title: "Réseaux & Infrastructures",
+    icon: <FaNetworkWired className="text-sky-400" />,
+    skills: [
+      { name: "Architecture Réseau Sécurisée", level: 85 },
+      { name: "Configuration Firewall & VPN", level: 90 },
+      { name: "Monitoring Réseau (SIEM / Syslog)", level: 80 },
+      { name: "Protocoles Routage & TCP/IP", level: 95 }
+    ]
+  },
+  {
+    title: "Ingénierie & DevSecOps",
+    icon: <FaTerminal className="text-sky-400" />,
+    skills: [
+      { name: "Automation (Bash / Python Scripting)", level: 75 },
+      { name: "Vite / React (Front-end Épuré)", level: 80 },
+      { name: "Pipelines CI/CD & Sécurisation Git", level: 70 },
+      { name: "SQL & Sécurisation des Bases de Données", level: 85 }
+    ]
+  }
+];
 
 export default function Skills() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.5,
-        ease: 'easeOut',
-      },
-    },
-  };
-
   return (
-    <motion.section
-      id="skills"
-      className="py-20 px-4 bg-white dark:bg-black border-0 transition-colors duration-300"
-      style={{
-        fontFamily: 'Saira, Arial, Helvetica, sans-serif',
-        zIndex: 1000,
-      }}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={containerVariants}
-    >
-      <div className="container mx-auto">
-        <motion.h1
-          className="text-4xl md:text-4xl font-extrabold text-center mt-5 bg-gradient-to-r from-red-500 to-red-300 to-red-200"
-          variants={itemVariants}
-        >
-          Compétences
-        </motion.h1>
-        <motion.p
-          className="text-lg text-gray-400 font-medium max-w-2xl mx-auto mb-6 text-center"
-          variants={itemVariants}
-        >
-          Compétences techniques et humaines pour des projets réussis.
-        </motion.p>
-      </div>
-      <motion.h2
-        className="text-4xl md:text-3xl font-bold text-center mb-4"
-        variants={itemVariants}
-      >
-        <span className="bg-gradient-to-r from-red-500 to-red-300 to-red-200 text-transparent bg-clip-text">
-      Négociation, communication de crise, vulgarisation technique, gestion de projet.
-        </span>
-      </motion.h2>
-      <motion.p
-        className="text-lg text-gray-400 font-medium max-w-2xl mx-auto mb-6 text-center"
-        variants={itemVariants}
-      >
-        Soft-Skills, Système & Réseau, Communication, Sécurité
-      </motion.p>
-        <motion.div
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6"
-          variants={containerVariants}
-        >
-          {skills.map((skill, idx) => {
-            const Icon = skillIcons[skill];
-            return (
-              <motion.div
-                key={idx}
-                className="group card-base card-interactive card-hover-scale p-4 sm:p-5 text-center select-none"
-                variants={itemVariants}
-                whileHover={{
-                  scale: 1.05,
-                  y: -5,
-                  transition: { duration: 0.2 },
-                }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <div
-                  className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-dark-200
-                                ring-1 ring-white/5 group-hover:ring-[var(--accent-1)]/40 transition-all shadow-inner"
-                >
-                  {Icon ? (
-                    <Icon className="h-6 w-6 text-gray-200 group-hover:drop-shadow-glow" />
-                  ) : (
-                    <span className="text-gray-300 text-lg">{skill[0]}</span>
-                  )}
+    <section className="bg-slate-950 min-h-screen py-24 px-6">
+      <div className="max-w-6xl mx-auto">
+        
+        {/* Header de la page */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            initial={{ opacity: 0, y: -20 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter"
+          >
+            Arsenal <span className="text-sky-400">Technique</span>
+          </motion.h2>
+          <div className="h-0.5 w-16 bg-sky-500/50 mx-auto mt-4 mb-6"></div>
+          <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base font-medium">
+            Matrice de compétences spécialisées en protection des données, administration système critique et intégration DevSecOps au sein de MUAMOKEL AGENCY.
+          </p>
+        </div>
+
+        {/* Grille de Compétences Cyber-Tech */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {skillCategories.map((category, idx) => (
+            <motion.div 
+              key={idx} 
+              initial={{ opacity: 0, y: 15 }} 
+              whileInView={{ opacity: 1, y: 0 }} 
+              viewport={{ once: true }}
+              transition={{ delay: idx * 0.1 }}
+              className="bg-slate-900/10 border border-slate-900 p-8 rounded-xl hover:border-sky-500/20 hover:bg-slate-900/30 transition-all duration-300"
+            >
+              <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 bg-slate-900 border border-slate-800/60 rounded-xl text-xl">
+                  {category.icon}
                 </div>
-                <span className="text-gray-200 font-medium tracking-wide">
-                  {skill}
-                </span>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-    </motion.section>
-  );
-}
+                <h3 className="text-lg font-bold text-white uppercase tracking-wider font-mono">
+                  {category.title}
+                </h3>
+              </div>
 
-export function SkillsSection() {
-  return (
-    <motion.section
-      id="skills"
-      className="py-20 px-4 bg-black border-0"
-      style={{
-        fontFamily: 'Saira, Arial, Helvetica, sans-serif',
-        zIndex: 1000,
-      }}
-    >
-    <Skills />
-    </motion.section>
+              <div className="space-y-6">
+                {category.skills.map((skill, sIdx) => (
+                  <div key={sIdx}>
+                    <div className="flex justify-between text-xs mb-2 font-mono">
+                      <span className="text-slate-400">{skill.name}</span>
+                      <span className="text-sky-400 font-bold">{skill.level}%</span>
+                    </div>
+                    
+                    {/* Barre de progression épurée */}
+                    <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800/40">
+                      <motion.div 
+                        initial={{ width: 0 }} 
+                        whileInView={{ width: `${skill.level}%` }} 
+                        viewport={{ once: true }}
+                        transition={{ duration: 1.2, ease: "easeOut" }} 
+                        className="h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full" 
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Section Bonus: Stack Outillage Réseau */}
+        <div className="mt-16 p-8 bg-slate-900/10 border border-slate-900 rounded-xl text-center">
+          <h4 className="text-sky-400 text-sm font-bold uppercase mb-6 flex items-center justify-center gap-2 font-mono">
+            <FaLock className="text-xs" /> Environnement de Contrôle & Diagnostic
+          </h4>
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-4 font-mono text-xs font-bold text-slate-500 tracking-wider">
+            <span className="hover:text-slate-300 transition-colors cursor-default">KALI LINUX</span>
+            <span className="hover:text-slate-300 transition-colors cursor-default">WIRESHARK</span>
+            <span className="hover:text-slate-300 transition-colors cursor-default">BURP SUITE</span>
+            <span className="hover:text-slate-300 transition-colors cursor-default">METASPLOIT</span>
+            <span className="hover:text-slate-300 transition-colors cursor-default">NMAP / ZENMAP</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
   );
 }
