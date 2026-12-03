@@ -13,8 +13,59 @@ import {
   ArrowRight,
   TrendingUp,
   Lock,
-   Heart,
+  Heart,
+  Mail,
+  ChevronRight,
 } from "lucide-react";
+
+// Importation des images locales depuis votre dossier src/assets/ (à remplacer par vos portraits plus tard)
+import member1Img from "../assets/sante.jpeg";
+import member2Img from "../assets/transparence.jpeg";
+import member3Img from "../assets/developpement.jpeg";
+import member4Img from "../assets/soutien.jpeg";
+
+const TEAM_MEMBERS = [
+  {
+    id: 1,
+    name: "Thielcy Bendelo",
+    role: "Fondateur & Directeur Exécutif",
+    location: "Kinshasa, RDC",
+    bio: "Initiateur de Tosunga Ye, engagé pour la transparence financière et l'inclusion solidaire par la technologie.",
+    image: member1Img,
+    linkedin: "#",
+    email: "contact@tosungaye.cd",
+  },
+  {
+    id: 2,
+    name: "Grace Mbuyi",
+    role: "Responsable Audit & Vérification KYC",
+    location: "Kinshasa, RDC",
+    bio: "Supervise la validation des dossiers médicaux, scolaires et humanitaires avant chaque mise en ligne.",
+    image: member2Img,
+    linkedin: "#",
+    email: "audit@tosungaye.cd",
+  },
+  {
+    id: 3,
+    name: "Patrick Kabongo",
+    role: "Directeur Technique & Mobile Money",
+    location: "Lubumbashi, RDC",
+    bio: "Architecte des passerelles de paiement sécurisées M-Pesa, Airtel Money, Orange Money et cartes internationales.",
+    image: member3Img,
+    linkedin: "#",
+    email: "tech@tosungaye.cd",
+  },
+  {
+    id: 4,
+    name: "Sarah Mwamba",
+    role: "Coordinatrice Terrain & Partenariats ONG",
+    location: "Goma, Nord-Kivu",
+    bio: "Assure le lien direct avec les hôpitaux, écoles et associations partenaires dans les 26 provinces.",
+    image: member4Img,
+    linkedin: "#",
+    email: "terrain@tosungaye.cd",
+  },
+];
 
 const PILLARS = [
   {
@@ -150,6 +201,111 @@ export default function AboutPage() {
           </motion.div>
         </div>
       </section>
+
+            {/* SECTION ÉQUIPE (Défilement horizontal plein écran membre après membre sur Mobile + Grille Desktop) */}
+      <section className="relative bg-white overflow-hidden py-12 sm:py-20 border-t border-neutral-200/80">
+        {/* Arrière-plan RippleGrid Blanc */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundSize: "40px 40px",
+            backgroundImage:
+              "linear-gradient(to right, rgba(5, 150, 105, 0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(5, 150, 105, 0.10) 1px, transparent 1px)",
+          }}
+        />
+
+        {/* En-tête de section */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 sm:mb-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-tosunga-green font-bold text-xs uppercase tracking-wider">
+                <ShieldCheck size={15} /> Gouvernance & Engagement
+              </span>
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-tosunga-black mt-1">
+                L'équipe derrière Tosunga Ye
+              </h2>
+            </div>
+
+            {/* Indicateur de défilement visible uniquement sur mobile */}
+            <p className="flex md:hidden items-center gap-1 text-xs font-bold text-tosunga-green animate-pulse">
+              <span>Glissez horizontalement</span>
+              <ChevronRight size={15} />
+            </p>
+          </div>
+        </div>
+
+        {/* CONTENEUR DES CARTES :
+            - Mobile : flex-nowrap + overflow-x-auto + snap-x (1 seule ligne défilante plein écran)
+            - Desktop : grid md:grid-cols-2 lg:grid-cols-4 */}
+        <div className="relative z-10 max-w-7xl mx-auto px-0 md:px-6 lg:px-8">
+          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth gap-0 md:gap-6 no-scrollbar">
+            {TEAM_MEMBERS.map((member, index) => (
+              <motion.article
+                key={member.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                className="group relative shrink-0 w-screen md:w-auto h-[80vh] min-h-[500px] md:h-[430px] md:min-h-0 snap-center overflow-hidden rounded-none md:rounded-3xl bg-tosunga-black border-y md:border border-neutral-800 shadow-xl"
+              >
+                {/* Photo plein cadre du membre */}
+                <img
+                  src={member.image}
+                  alt={member.name}
+                  className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                />
+
+                {/* Dégradé sombre en bas pour faire ressortir les informations */}
+                <div className="absolute inset-0 bg-gradient-to-t from-tosunga-black via-tosunga-black/65 to-transparent pointer-events-none" />
+
+                {/* Badge Ville / Antenne en haut à gauche */}
+                <span className="absolute top-4 left-4 bg-tosunga-black/80 backdrop-blur-md text-tosunga-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/15">
+                  📍 {member.location}
+                </span>
+
+                {/* Numéro de slide discret sur Mobile (ex: 1 / 4) */}
+                <span className="md:hidden absolute top-4 right-4 bg-tosunga-green text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                  {index + 1} / {TEAM_MEMBERS.length}
+                </span>
+
+                {/* Contenu textuel superposé en bas de l'image */}
+                <div className="absolute bottom-0 left-0 right-0 p-6 md:p-5 text-tosunga-white space-y-2">
+                  <span className="inline-block text-xs font-bold uppercase tracking-wider text-tosunga-green">
+                    {member.role}
+                  </span>
+                  <h3 className="font-serif text-2xl md:text-xl font-bold leading-tight">
+                    {member.name}
+                  </h3>
+                  <p className="text-neutral-200 text-sm md:text-xs leading-relaxed line-clamp-3">
+                    {member.bio}
+                  </p>
+
+                  {/* Liens de contact pro */}
+                  <div className="pt-2 flex items-center gap-2.5">
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`LinkedIn de ${member.name}`}
+                      className="p-2 rounded-xl bg-white/10 hover:bg-tosunga-green text-white transition-colors"
+                    >
+                     <Globe size={16} />
+                    </a>
+                    <a
+                      href={`mailto:${member.email}`}
+                      aria-label={`Contacter ${member.name}`}
+                      className="p-2 rounded-xl bg-white/10 hover:bg-tosunga-green text-white transition-colors"
+                    >
+                      <Mail size={16} />
+                    </a>
+                  </div>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
 
       {/* 3. LES 3 PILIERS FONDATEURS (Cartes améliorées) */}
       <section className="py-16 bg-neutral-50 border-y border-neutral-200">

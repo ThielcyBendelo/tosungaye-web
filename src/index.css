@@ -64,3 +64,16 @@
   animation: rippleWave 6s cubic-bezier(0.22, 1, 0.36, 1) 4s infinite;
 }
 
+/* Grille subtile pour fond blanc (Tosunga Ye Light Grid) */
+.bg-tosunga-grid-light {
+  background-size: 36px 36px;
+  background-image: 
+    linear-gradient(to right, rgba(5, 150, 105, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 150, 105, 0.08) 1px, transparent 1px);
+}
+
+/* Masque radial doux pour fondre les bords de la grille dans le blanc */
+.mask-radial-fade {
+  mask-image: radial-gradient(ellipse at center, black 45%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 80%);
+}

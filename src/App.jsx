@@ -20,6 +20,7 @@ import HowItWorksPage from "./pages/HowItWorksPage";
 import TransparencyPage from "./pages/TransparencyPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
+import ServicesPage from "./pages/ServicesPage";
 
 import SecureLogin from "./components/SecureLogin";
 import SecureRegister from "./components/SecureRegister";
@@ -64,6 +65,7 @@ const AppContent = () => {
             <Route path="/transparence" element={<TransparencyPage />} />
             <Route path="/a-propos" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
+             <Route path="/services" element={<ServicesPage />} />
 
             {/* Authentification (Bénéficiaires, Donateurs & Équipe) */}
             <Route path="/login" element={<SecureLogin />} />
