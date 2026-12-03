@@ -1,104 +1,419 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import audioService from '../services/audioService';
-import analyticsService from '../services/analyticsService';
-import { FaHome, FaUser, FaCode, FaBriefcase, FaTools, FaBars, FaTimes } from 'react-icons/fa';
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  HeartHandshake,
+  Search,
+  X,
+  PlusCircle,
+  Menu,
+  ShieldCheck,
+  MapPin,
+  ArrowRight,
+  Heart,
+  Info,
+  HelpCircle,
+  Home,
+} from "lucide-react";
 
-export default function NavbarSecured() {
+// Base de données locale pour la recherche instantanée (à synchroniser avec votre API GET /api/campaigns)
+const SEARCHABLE_CAUSES = [
+  {
+    id: "1",
+    title: "Intervention chirurgicale urgente pour maman Béatrice à Kinshasa",
+    category: "Santé",
+    city: "Kinshasa",
+    beneficiary: "Famille Mbala",
+    currentAmount: 980,
+    targetAmount: 1500,
+    currency: "USD",
+  },
+  {
+    id: "2",
+    title: "Frais académiques et fournitures pour 15 orphelins à Lubumbashi",
+    category: "Éducation",
+    city: "Lubumbashi",
+    beneficiary: "Orphelinat Espoir",
+    currentAmount: 640,
+    targetAmount: 800,
+    currency: "USD",
+  },
+  {
+    id: "3",
+    title: "Reconstruction du toit d'une famille sinistrée après les pluies à Goma",
+    category: "Urgence",
+    city: "Goma",
+    beneficiary: "Famille Kahindo",
+    currentAmount: 450,
+    targetAmount: 1200,
+    currency: "USD",
+  },
+  {
+    id: "4",
+    title: "Achat d'un fauteuil roulant motorisé pour Patrick à Matadi",
+    category: "Santé",
+    city: "Matadi",
+    beneficiary: "Patrick Nzuzi",
+    currentAmount: 210,
+    targetAmount: 600,
+    currency: "USD",
+  },
+];
+
+export default function Navbar() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef(null);
 
-  // Verrouillage du thème sombre
+  // Verrouillage du thème clair (Blanc, Noir, Vert)
   useEffect(() => {
     try {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('theme', 'dark');
-    } catch (e) {
-      // ignore
+      document.documentElement.setAttribute("data-theme", "light");
+      localStorage.setItem("theme", "light");
+    } catch {
+      // ignorer
     }
   }, []);
 
-  const toggleMenu = () => {
-    const newState = !isOpen;
-    setIsOpen(newState);
-    audioService.playClick();
-    analyticsService.trackEvent('mobile_menu_toggle', { isOpen: newState, category: 'navigation' });
-  };
+  // Raccourci clavier Ctrl+K / Cmd+K et touche Échap pour la modale de recherche
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      } else if (e.key === "Escape") {
+        setIsSearchOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
-  const handleNavClick = (section, e) => {
-    e.preventDefault();
-    if (isOpen) setIsOpen(false);
-    audioService.playNavigate();
-    analyticsService.trackEvent('navigation_click', { section, category: 'navigation' });
-    if (section.startsWith('/')) {
-      navigate(section);
+  // Focus automatique sur le champ dès l'ouverture de la modale plein écran
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 100);
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
     }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isSearchOpen]);
+
+  // Recherche instantanée dès la 1ère lettre saisie (Titre, Ville, Catégorie, Bénéficiaire)
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return SEARCHABLE_CAUSES.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.city.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.beneficiary.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  const handleNavigate = (path) => {
+    setIsMobileMenuOpen(false);
+    setIsSearchOpen(false);
+    setSearchQuery("");
+    navigate(path);
   };
 
   const navItems = [
-    { href: '/', label: 'Accueil', icon: <FaHome /> },
-    { href: '/about', label: 'À propos', icon: <FaUser /> },
-    { href: '/skills', label: 'Compétences', icon: <FaCode /> },
-    { href: '/experience', label: 'Expérience', icon: <FaBriefcase /> },
-    { href: '/services', label: 'Services', icon: <FaTools /> },
+    { href: "/", label: "Accueil", icon: Home },
+    { href: "/cagnottes", label: "Causes urgentes", icon: Heart },
+    { href: "/comment-ca-marche", label: "Comment ça marche", icon: HelpCircle },
+    { href: "/transparence", label: "Transparence", icon: ShieldCheck },
+    { href: "/a-propos", label: "À propos", icon: Info },
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-sky-500/10 bg-slate-950/95 backdrop-blur-lg shadow-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20 items-center">
-          
-          {/* Logo Identity (Bleu Ciel & Blanc) */}
-          <div 
-            className="flex flex-col justify-center cursor-pointer group" 
-            onClick={() => navigate('/')}
-          >
-            <span className="text-xl font-black tracking-tighter bg-gradient-to-r from-white via-slate-100 to-sky-400 text-transparent bg-clip-text uppercase leading-none">
-              Nono <span className="text-sky-400">Kimbangu</span>
-            </span>
-            <span className="text-[10px] font-bold text-sky-400 uppercase tracking-widest mt-1.5 font-mono">
-              Cybersecurity Administrator
-            </span>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.href}
-                onClick={(e) => handleNavClick(item.href, e)}
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-sky-500/10 transition-all duration-200 font-medium text-sm"
-              >
-                <span className="text-lg opacity-60 text-sky-400">{item.icon}</span>
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button onClick={toggleMenu} className="text-2xl text-white p-2 hover:text-sky-400 transition-colors">
-              {isOpen ? <FaTimes /> : <FaBars />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {isOpen && (
-        <div className="md:hidden bg-slate-950 border-t border-slate-900 p-4 space-y-2">
-          {navItems.map((item) => (
-            <button
-              key={item.href}
-              onClick={(e) => handleNavClick(item.href, e)}
-              className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-sky-500/10 text-slate-200 hover:text-white transition-colors"
+    <>
+      <nav className="sticky top-0 left-0 right-0 z-40 bg-tosunga-white/95 backdrop-blur-md border-b border-neutral-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20 gap-4">
+            {/* Identité visuelle Tosunga Ye (Vert, Blanc, Noir) */}
+            <div
+              onClick={() => handleNavigate("/")}
+              className="flex items-center gap-3 cursor-pointer group shrink-0"
             >
-              <span className="text-sky-400">{item.icon}</span>
-              {item.label}
-            </button>
-          ))}
+              <div className="bg-tosunga-black text-tosunga-green p-2.5 rounded-2xl group-hover:bg-tosunga-green group-hover:text-tosunga-white transition-all duration-200 shadow-sm">
+                <HeartHandshake size={26} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-2xl font-extrabold tracking-tight text-tosunga-black leading-none">
+                  Tosunga<span className="text-tosunga-green">Ye</span>
+                </span>
+                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mt-1">
+                  Solidarité • RDC
+                </span>
+              </div>
+            </div>
+
+            {/* Navigation Desktop */}
+            <div className="hidden lg:flex items-center gap-1">
+              {navItems.map((item) => {
+                const isActive = location.pathname === item.href;
+                return (
+                  <button
+                    key={item.href}
+                    onClick={() => handleNavigate(item.href)}
+                    className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-tosunga-greenLight text-tosunga-green"
+                        : "text-neutral-700 hover:text-tosunga-black hover:bg-neutral-100"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Actions Droite : Barre de recherche déclencheur + CTA */}
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              {/* Déclencheur de recherche externe */}
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(true)}
+                className="flex items-center gap-2.5 bg-neutral-100 hover:bg-neutral-200/80 border border-neutral-200 text-neutral-600 px-3.5 py-2.5 rounded-xl text-sm transition-all cursor-pointer"
+                aria-label="Rechercher une cause"
+              >
+                <Search size={17} className="text-tosunga-green shrink-0" />
+                <span className="hidden sm:inline text-xs font-medium pr-2">
+                  Rechercher une cause...
+                </span>
+                <kbd className="hidden xl:inline-block text-[10px] font-bold bg-tosunga-white text-neutral-500 px-1.5 py-0.5 rounded border border-neutral-200">
+                  Ctrl K
+                </kbd>
+              </button>
+
+              {/* Bouton Demander de l'aide (Desktop) */}
+              <button
+                type="button"
+                onClick={() => handleNavigate("/demander-aide")}
+                className="hidden sm:flex items-center gap-2 bg-tosunga-black hover:bg-neutral-800 text-tosunga-white font-bold text-sm px-4 py-2.5 rounded-xl transition-all shadow-sm cursor-pointer"
+              >
+                <PlusCircle size={17} className="text-tosunga-green" />
+                <span>Demander de l'aide</span>
+              </button>
+
+              {/* Bouton Menu Mobile */}
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="lg:hidden p-2.5 rounded-xl bg-neutral-100 text-tosunga-black hover:bg-tosunga-black hover:text-tosunga-white transition-colors cursor-pointer"
+                aria-label="Menu"
+              >
+                {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
         </div>
-      )}
-    </nav>
+
+        {/* Tiroir de navigation Mobile */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="lg:hidden bg-tosunga-white border-t border-neutral-200 overflow-hidden"
+            >
+              <div className="px-4 py-5 space-y-2">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = location.pathname === item.href;
+                  return (
+                    <button
+                      key={item.href}
+                      onClick={() => handleNavigate(item.href)}
+                      className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-tosunga-greenLight text-tosunga-green"
+                          : "text-tosunga-black hover:bg-neutral-100"
+                      }`}
+                    >
+                      <Icon size={18} className="text-tosunga-green" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+
+                <div className="pt-3 border-t border-neutral-100">
+                  <button
+                    onClick={() => handleNavigate("/demander-aide")}
+                    className="w-full flex items-center justify-center gap-2 bg-tosunga-black text-tosunga-white font-bold py-3.5 rounded-xl shadow-sm cursor-pointer"
+                  >
+                    <PlusCircle size={18} className="text-tosunga-green" />
+                    Demander de l'aide
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+      {/* MODALE DE RECHERCHE PLEIN ÉCRAN (Dès la 1ère lettre saisie) */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[100] bg-tosunga-black/95 backdrop-blur-xl flex flex-col"
+          >
+            {/* En-tête de la modale */}
+            <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-8 pb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-tosunga-white">
+                <HeartHandshake size={24} className="text-tosunga-green" />
+                <span className="font-extrabold text-lg">
+                  Recherche <span className="text-tosunga-green">Tosunga Ye</span>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(false)}
+                className="flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-tosunga-white px-4 py-2 rounded-xl text-xs font-bold border border-neutral-800 transition-colors cursor-pointer"
+              >
+                <span>Fermer (Échap)</span>
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Champ de saisie plein écran */}
+            <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 mt-4">
+              <div className="relative flex items-center">
+                <Search
+                  size={24}
+                  className="absolute left-5 text-tosunga-green pointer-events-none"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tapez une ville (Kinshasa, Goma...), un nom ou une urgence (Santé, École)..."
+                  className="w-full bg-tosunga-white text-tosunga-black placeholder-neutral-400 text-base sm:text-xl font-semibold pl-14 pr-12 py-5 rounded-2xl border-2 border-tosunga-green focus:outline-none shadow-2xl"
+                />
+                {searchQuery.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-4 p-1.5 text-neutral-400 hover:text-tosunga-black cursor-pointer"
+                    aria-label="Effacer"
+                  >
+                    <X size={20} />
+                  </button>
+                )}
+              </div>
+
+              {/* Suggestions rapides par catégorie */}
+              {searchQuery.trim().length === 0 && (
+                <div className="mt-6 space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    Recherches fréquentes en RDC
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {["Kinshasa", "Santé", "Goma", "Éducation", "Lubumbashi", "Urgence"].map(
+                      (tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setSearchQuery(tag)}
+                          className="bg-neutral-900 hover:bg-tosunga-green text-tosunga-white text-xs font-bold px-4 py-2 rounded-xl border border-neutral-800 transition-colors cursor-pointer"
+                        >
+                          {tag}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Résultats instantanés dès la 1ère lettre */}
+            <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 mt-6 flex-1 overflow-y-auto pb-12">
+              {searchQuery.trim().length > 0 && (
+                <div className="space-y-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    {searchResults.length} résultat(s) trouvé(s) pour « {searchQuery} »
+                  </p>
+
+                  {searchResults.length === 0 ? (
+                    <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-8 text-center">
+                      <p className="text-neutral-300 font-semibold">
+                        Aucune cagnotte ne correspond à « {searchQuery} ».
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate("/cagnottes")}
+                        className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-tosunga-green hover:underline cursor-pointer"
+                      >
+                        Voir toutes les causes vérifiées <ArrowRight size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {searchResults.map((cause) => {
+                        const progress = Math.min(
+                          Math.round((cause.currentAmount / cause.targetAmount) * 100),
+                          100
+                        );
+                        return (
+                          <motion.div
+                            key={cause.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            onClick={() => handleNavigate(`/cagnottes/${cause.id}`)}
+                            className="bg-tosunga-white hover:bg-tosunga-greenLight p-4 sm:p-5 rounded-2xl border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-colors group"
+                          >
+                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="bg-tosunga-black text-tosunga-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
+                                  {cause.category}
+                                </span>
+                                <span className="flex items-center gap-1 text-xs font-semibold text-neutral-500">
+                                  <MapPin size={12} className="text-tosunga-green" /> {cause.city}
+                                </span>
+                                <span className="flex items-center gap-1 text-xs font-semibold text-tosunga-green">
+                                  <ShieldCheck size={13} /> Vérifié
+                                </span>
+                              </div>
+                              <h3 className="font-bold text-base text-tosunga-black group-hover:text-tosunga-greenDark transition-colors">
+                                {cause.title}
+                              </h3>
+                              <p className="text-xs text-neutral-600">
+                                Collecté : <strong>{cause.currentAmount} {cause.currency}</strong> sur{" "}
+                                {cause.targetAmount} {cause.currency} ({progress}%)
+                              </p>
+                            </div>
+
+                            <div className="shrink-0">
+                              <span className="inline-flex items-center gap-1.5 bg-tosunga-green text-tosunga-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                                Soutenir <ArrowRight size={14} />
+                              </span>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

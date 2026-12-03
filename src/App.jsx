@@ -1,110 +1,134 @@
-import React, { Suspense } from 'react';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import Blog from './pages/Blog.jsx';
-import { Routes, Route } from 'react-router-dom';
-import { ThemeProvider } from './contexts/ThemeContext.jsx';
-import Home from './pages/Home';
-import ServicesPage from './pages/ServicesPage';
-import ContactPage from './pages/ContactPage';
-import AboutPage from './pages/AboutPage';
-import ExperiencePage from './pages/ExperiencePage';
-import ProjectsPage from './pages/ProjectsPage';
-import SkillsPage from './pages/SkillsPage';
-import TestimonialsPage from './pages/TestimonialsPage';
-import DashboardPage from './pages/DashboardPage';
-import PaymentPage from './pages/PaymentPage';
-import WorkPage from './pages/WorkPage';
-import PrivateRoute from './components/PrivateRoute';
-import ClientRegistrationPage from './pages/ClientRegistrationPage';
-import ProfessionalSplashScreen from './components/ProfessionalSplashScreen';
-import SecureLogin from './components/SecureLogin';
-import SecureRegister from './components/SecureRegister';
-// Dashboard imports
+import React, { Suspense, useState } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import MobileBottomNav from "./components/MobileBottomNav";
+
+import { ThemeProvider } from "./contexts/ThemeContext.jsx";
+import PrivateRoute from "./components/PrivateRoute";
+
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ProfessionalSplashScreen from "./components/ProfessionalSplashScreen";
+
+// Vérifiez que ces 8 fichiers existent bien dans B:\tosungaye\frontend\src\pages\
+import Home from "./pages/Home";
+import CampaignsPage from "./pages/CampaignsPage";
+import CampaignDetailPage from "./pages/CampaignDetailPage";
+import RequestHelpPage from "./pages/RequestHelpPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
+import TransparencyPage from "./pages/TransparencyPage";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
+
+import SecureLogin from "./components/SecureLogin";
+import SecureRegister from "./components/SecureRegister";
+
 import {
-  Login,
   AdminHome,
-  Clients,
-  Subscribers,
   PaymentManagement,
-  InvoiceManagement,
   Analytics,
-  Projects,
   Messaging,
   Profile,
-  ProtectedRoute,
-} from './dashboard';
-import FinanceDashboard from './dashboard/FinanceDashboard';
-import AdminLayout from './dashboard/components/AdminLayout';
+} from "./dashboard";
+import FinanceDashboard from "./dashboard/FinanceDashboard";
+import AdminLayout from "./dashboard/components/AdminLayout";
+
+
+// Composant interne pour masquer Navbar/Footer dans l'espace Admin
+const AppContent = () => {
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith("/dashboard");
+
+  return (
+    <div className="min-h-screen flex flex-col bg-tosunga-white text-tosunga-black">
+      {!isDashboard && <Navbar />}
+
+      <main className="flex-grow pb-28 lg:pb-0">
+        <Suspense
+          fallback={
+            <div className="min-h-[60vh] flex items-center justify-center">
+              <div className="w-10 h-10 border-4 border-tosunga-green border-t-transparent rounded-full animate-spin" />
+            </div>
+          }
+        >
+          <Routes>
+            {/* Pages principales Tosunga Ye */}
+            <Route path="/" element={<Home />} />
+            <Route path="/cagnottes" element={<CampaignsPage />} />
+            <Route path="/cagnottes/:id" element={<CampaignDetailPage />} />
+            <Route path="/demander-aide" element={<RequestHelpPage />} />
+
+            {/* Crédibilité, Transparence & Informations (Clé pour Donateurs & Investisseurs) */}
+            <Route path="/comment-ca-marche" element={<HowItWorksPage />} />
+            <Route path="/transparence" element={<TransparencyPage />} />
+            <Route path="/a-propos" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+
+            {/* Authentification (Bénéficiaires, Donateurs & Équipe) */}
+            <Route path="/login" element={<SecureLogin />} />
+            <Route path="/register" element={<SecureRegister />} />
+
+            {/* Tableau de bord Administrateur Tosunga Ye */}
+            <Route
+              path="/dashboard"
+              element={
+                <PrivateRoute>
+                  <AdminLayout />
+                </PrivateRoute>
+              }
+            >
+              {/* Vue d'ensemble : cagnottes en attente de validation, urgences */}
+              <Route index element={<AdminHome />} />
+              {/* Gestion des transactions Mobile Money (M-Pesa, Airtel, Orange, Visa) */}
+              <Route path="payments" element={<PaymentManagement />} />
+              {/* Revenus des commissions Tosunga Ye vs Frais opérateurs */}
+              <Route path="finance" element={<FinanceDashboard />} />
+              {/* Statistiques d'impact pour les investisseurs */}
+              <Route path="analytics" element={<Analytics />} />
+              {/* Support bénéficiaires & donateurs */}
+              <Route path="messages" element={<Messaging />} />
+              <Route path="profile" element={<Profile />} />
+            </Route>
+
+            {/* Redirection par défaut vers l'accueil */}
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </Suspense>
+      </main>
+
+      {!isDashboard && <Footer />}
+      {!isDashboard && <MobileBottomNav />}
+    </div>
+  );
+};
 
 const App = () => {
-  const [splashDone, setSplashDone] = React.useState(false);
+  const [splashDone, setSplashDone] = useState(false);
+
   return (
     <ThemeProvider>
       {!splashDone && (
         <ProfessionalSplashScreen onComplete={() => setSplashDone(true)} />
       )}
       {splashDone && (
-        <div>
-          <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover />
-          <Suspense fallback={<div>Chargement...</div>}>
-            <Routes>
-              {/* Route principale du site */}
-              <Route path="/" element={<Home />} />
-              {/* Route Services */}
-              <Route path="/services" element={<ServicesPage />} />
-              {/* Route Contact */}
-              <Route path="/contact" element={<ContactPage />} />
-              {/* Route About */}
-              <Route path="/about" element={<AboutPage />} />
-              {/* Route Experience */}
-              <Route path="/experience" element={<ExperiencePage />} />
-              {/* Route Projects */}
-              <Route path="/projects" element={<ProjectsPage />} />
-              {/* Route Skills */}
-              <Route path="/skills" element={<SkillsPage />} />
-              {/* Route Work */}
-              <Route path="/work" element={<WorkPage />} />
-              {/* Route Testimonials */}
-              <Route path="/testimonials" element={<TestimonialsPage />} />
-              {/* Route Payment */}
-              <Route path="/paiement" element={<PaymentPage />} />
-              {/* Route d'enregistrement des clients */}
-              <Route path="/clients" element={<ClientRegistrationPage />} />
-              {/* Route de connexion utilisateur (formulaire sécurisé) */}
-              <Route path="/login" element={<SecureLogin />} />
-              {/* Route d'inscription utilisateur */}
-              <Route path="/register" element={<SecureRegister />} />
-              {/* Blog route */}
-              <Route path="/blog" element={<Blog />} />
-              {/* Routes du dashboard avec layout admin */}
-              <Route
-                path="/dashboard"
-                element={
-                  <PrivateRoute>
-                    <AdminLayout />
-                  </PrivateRoute>
-                }
-              >
-                <Route index element={<AdminHome />} />
-                <Route path="clients" element={<Clients />} />
-                <Route path="subscribers" element={<Subscribers />} />
-                <Route path="payments" element={<PaymentManagement />} />
-                <Route path="invoices" element={<InvoiceManagement />} />
-                <Route path="analytics" element={<Analytics />} />
-                <Route path="projects" element={<Projects />} />
-                <Route path="messages" element={<Messaging />} />
-                <Route path="profile" element={<Profile />} />
-                <Route path="finance" element={<FinanceDashboard />} />
-              </Route>
-              {/* Route catch-all pour les chemins inconnus */}
-              <Route path="*" element={<Home />} />
-            </Routes>
-          </Suspense>
-        </div>
+        <>
+          <ToastContainer
+            position="top-right"
+            autoClose={3500}
+            hideProgressBar={false}
+            newestOnTop
+            closeOnClick
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="light"
+          />
+          <AppContent />
+        </>
       )}
     </ThemeProvider>
   );
-}
+};
 
 export default App;

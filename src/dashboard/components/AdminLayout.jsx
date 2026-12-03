@@ -1,165 +1,146 @@
-import { useState, useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'framer-motion';
-import ModernDesktopSidebar from './ModernDesktopSidebar';
-import ModernMobileSidebar from './ModernMobileSidebar';
-import ModernMobileHeader from './ModernMobileHeader';
+import React, { useState } from "react";
+import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  HeartHandshake,
+  LayoutDashboard,
+  Wallet,
+  Smartphone,
+  BarChart3,
+  MessageSquare,
+  UserCheck,
+  LogOut,
+  Menu,
+  X,
+  ExternalLink,
+} from "lucide-react";
 
 export default function AdminLayout() {
-  const [isMobile, setIsMobile] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Détection responsive
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 1024);
-      if (window.innerWidth >= 1024) {
-        setMobileMenuOpen(false);
-      }
-    };
+  const menuItems = [
+    { path: "/dashboard", label: "Audit & Cagnottes", icon: LayoutDashboard },
+    { path: "/dashboard/finance", label: "Trésorerie & Commissions", icon: Wallet },
+    { path: "/dashboard/payments", label: "Décaissements & Opérateurs", icon: Smartphone },
+    { path: "/dashboard/analytics", label: "Impact & Investisseurs", icon: BarChart3 },
+    { path: "/dashboard/messages", label: "Support Bénéficiaires", icon: MessageSquare },
+    { path: "/dashboard/profile", label: "Compte Admin", icon: UserCheck },
+  ];
 
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-    return () => window.removeEventListener('resize', checkScreenSize);
-  }, []);
-
-  // Fermer menu mobile lors du changement de route
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location]);
-
-  // Animation de transition entre pages
-  const pageVariants = {
-    initial: { opacity: 0, x: 20 },
-    in: { opacity: 1, x: 0 },
-    out: { opacity: 0, x: -20 },
-  };
-
-  const pageTransition = {
-    type: 'tween',
-    ease: 'anticipate',
-    duration: 0.4,
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/login");
   };
 
   return (
-    <div className="admin-layout min-h-screen bg-gradient-to-br from-white via-gray-100 to-white">
-      {/* Version Desktop */}
-      {!isMobile ? (
-        <div className="flex">
-          {/* Sidebar Desktop */}
-          <ModernDesktopSidebar />
-
-          {/* Main Content */}
-          <div className="flex-1 min-h-screen">
-            <main className="relative overflow-hidden">
-              {/* Background Pattern */}
-              <div className="absolute inset-0 opacity-5">
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpolygon points='50 0 60 40 100 50 60 60 50 100 40 60 0 50 40 40'/%3E%3C/g%3E%3C/svg%3E")`,
-                  }}
-                />
-              </div>
-
-              {/* Content avec animation */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={location.pathname}
-                  initial="initial"
-                  animate="in"
-                  exit="out"
-                  variants={pageVariants}
-                  transition={pageTransition}
-                  className="relative z-10"
-                >
-                  <Outlet />
-                </motion.div>
-              </AnimatePresence>
-            </main>
+    <div className="min-h-screen flex bg-neutral-50 text-tosunga-black">
+      {/* Sidebar Desktop */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-72 bg-tosunga-black text-tosunga-white border-r border-neutral-800 fixed inset-y-0 left-0 z-30">
+        {/* Logo */}
+        <div className="h-20 px-6 flex items-center gap-3 border-b border-neutral-800">
+          <div className="bg-tosunga-green text-tosunga-white p-2 rounded-xl">
+            <HeartHandshake size={24} />
+          </div>
+          <div>
+            <span className="text-xl font-extrabold tracking-tight">
+              Tosunga<span className="text-tosunga-green">Ye</span>
+            </span>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+              Admin RDC
+            </p>
           </div>
         </div>
-      ) : (
-        /* Version Mobile */
-        <div className="flex flex-col min-h-screen">
-          {/* Header Mobile */}
-          <ModernMobileHeader
-            onMenuToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-            isMenuOpen={mobileMenuOpen}
-          />
 
-          {/* Sidebar Mobile */}
-          <ModernMobileSidebar
-            isOpen={mobileMenuOpen}
-            onClose={() => setMobileMenuOpen(false)}
-          />
+        {/* Navigation */}
+        <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                  isActive
+                    ? "bg-tosunga-green text-tosunga-white shadow-md"
+                    : "text-neutral-400 hover:text-tosunga-white hover:bg-neutral-900"
+                }`}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
-          {/* Main Content Mobile */}
-          <div className="flex-1 pt-16">
-            <main className="relative overflow-hidden min-h-full">
-              {/* Background Pattern Mobile */}
-              <div className="absolute inset-0 opacity-5">
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='1.5'/%3E%3C/g%3E%3C/svg%3E")`,
-                  }}
-                />
-              </div>
+        {/* Actions bas de sidebar */}
+        <div className="p-4 border-t border-neutral-800 space-y-2">
+          <Link
+            to="/"
+            className="w-full flex items-center justify-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 text-xs font-bold py-3 rounded-xl border border-neutral-800 transition-colors"
+          >
+            <ExternalLink size={15} className="text-tosunga-green" /> Voir le site public
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 text-red-400 hover:bg-red-950/40 text-xs font-bold py-3 rounded-xl transition-colors cursor-pointer"
+          >
+            <LogOut size={15} /> Déconnexion
+          </button>
+        </div>
+      </aside>
 
-              {/* Content avec animation */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={location.pathname}
-                  initial="initial"
-                  animate="in"
-                  exit="out"
-                  variants={pageVariants}
-                  transition={pageTransition}
-                  className="relative z-10"
+      {/* En-tête Mobile Admin */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-tosunga-black text-tosunga-white px-4 flex items-center justify-between z-40 border-b border-neutral-800">
+        <div className="flex items-center gap-2">
+          <HeartHandshake size={22} className="text-tosunga-green" />
+          <span className="font-extrabold text-lg">
+            Tosunga<span className="text-tosunga-green">Ye</span> Admin
+          </span>
+        </div>
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="p-2 rounded-lg bg-neutral-900 text-tosunga-white"
+        >
+          {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+
+      {/* Menu Mobile Admin */}
+      {sidebarOpen && (
+        <div className="lg:hidden fixed inset-0 z-30 bg-tosunga-black text-tosunga-white pt-20 px-4 pb-6 flex flex-col justify-between">
+          <nav className="space-y-2">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold ${
+                    isActive ? "bg-tosunga-green text-tosunga-white" : "bg-neutral-900 text-neutral-300"
+                  }`}
                 >
-                  <Outlet />
-                </motion.div>
-              </AnimatePresence>
-            </main>
-          </div>
+                  <Icon size={18} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          <button
+            onClick={handleLogout}
+            className="w-full py-3.5 rounded-xl bg-red-950/60 text-red-400 font-bold text-sm flex items-center justify-center gap-2"
+          >
+            <LogOut size={16} /> Déconnexion
+          </button>
         </div>
       )}
 
-      {/* Scroll to Top Button */}
-      <motion.button
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="fixed bottom-6 right-6 w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center z-40"
-      >
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M5 10l7-7m0 0l7 7m-7-7v18"
-          />
-        </svg>
-      </motion.button>
-
-      {/* Footer Credit */}
-      <div className="fixed bottom-2 left-2 opacity-20 hover:opacity-60 transition-opacity pointer-events-none">
-        <div className="flex items-center space-x-2 text-slate-300 text-xs">
-          <div className="w-6 h-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-            <span className="text-white text-xs font-bold">IR</span>
-          </div>
-          <span>Ir Bendelo Dashboard Pro © 2024</span>
-        </div>
+      {/* Contenu principal */}
+      <div className="flex-1 lg:pl-72 pt-16 lg:pt-0">
+        <Outlet />
       </div>
     </div>
   );

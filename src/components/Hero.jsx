@@ -22,7 +22,7 @@ export default function Hero() {
   }, [backgrounds.length]);
 
   return (
-    <section ref={elementRef} className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-950">
+    <section ref={elementRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 bg-slate-950">
       
       {/* Background avec Parallaxe et Filtre Cyber Sombre */}
       <div 
