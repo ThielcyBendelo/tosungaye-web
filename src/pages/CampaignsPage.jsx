@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, ShieldCheck, Heart, Filter } from "lucide-react";
+import { Search, ShieldCheck, Heart, Filter, MapPin } from "lucide-react";
+import santeImg from "../assets/sante.jpeg";
 
 const ALL_CAMPAIGNS = [
+  // ================= CATÉGORIE : SANTÉ (5 cagnottes) =================
   {
     id: "1",
     title: "Intervention chirurgicale urgente pour maman Béatrice à Kinshasa",
@@ -11,40 +13,222 @@ const ALL_CAMPAIGNS = [
     targetAmount: 1500,
     currentAmount: 980,
     currency: "USD",
-    imageUrl: "https://unsplash.com",
+    imageUrl: santeImg,
     isVerified: true,
   },
   {
     id: "2",
-    title: "Frais académiques et fournitures pour 15 orphelins à Lubumbashi",
-    category: "Éducation",
-    city: "Lubumbashi",
-    targetAmount: 800,
-    currentAmount: 640,
-    currency: "USD",
-    imageUrl: "https://unsplash.com",
-    isVerified: true,
-  },
-  {
-    id: "3",
-    title: "Reconstruction du toit d'une famille sinistrée après les pluies à Goma",
-    category: "Urgence",
-    city: "Goma",
-    targetAmount: 1200,
-    currentAmount: 450,
-    currency: "USD",
-    imageUrl: "https://unsplash.com",
-    isVerified: true,
-  },
-  {
-    id: "4",
     title: "Achat d'un fauteuil roulant motorisé pour Patrick à Matadi",
     category: "Santé",
     city: "Matadi",
     targetAmount: 600,
     currentAmount: 210,
     currency: "USD",
-    imageUrl: "https://unsplash.com",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "3",
+    title: "Traitement pédiatrique et soins intensifs pour le petit Samuel à Goma",
+    category: "Santé",
+    city: "Goma",
+    targetAmount: 950,
+    currentAmount: 720,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "4",
+    title: "Campagne de dépistage et médicaments gratuits pour les aînés à Bukavu",
+    category: "Santé",
+    city: "Bukavu",
+    targetAmount: 2000,
+    currentAmount: 1150,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "5",
+    title: "Financement d'une dialyse d'urgence pour papa Jean-Claude à Lubumbashi",
+    category: "Santé",
+    city: "Lubumbashi",
+    targetAmount: 1800,
+    currentAmount: 1340,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+
+  // ================= CATÉGORIE : ÉDUCATION (5 cagnottes) =================
+  {
+    id: "6",
+    title: "Frais académiques et fournitures pour 15 orphelins à Lubumbashi",
+    category: "Éducation",
+    city: "Lubumbashi",
+    targetAmount: 800,
+    currentAmount: 640,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "7",
+    title: "Équipement en bancs et tableaux pour l'école primaire de Masina",
+    category: "Éducation",
+    city: "Kinshasa",
+    targetAmount: 1400,
+    currentAmount: 890,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "8",
+    title: "Bourse d'études en informatique pour 5 jeunes filles à Kisangani",
+    category: "Éducation",
+    city: "Kisangani",
+    targetAmount: 1200,
+    currentAmount: 500,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "9",
+    title: "Distribution de 200 kits scolaires complets aux enfants déplacés à Beni",
+    category: "Éducation",
+    city: "Beni",
+    targetAmount: 1000,
+    currentAmount: 810,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "10",
+    title: "Réhabilitation de la bibliothèque communautaire de Mbuji-Mayi",
+    category: "Éducation",
+    city: "Mbuji-Mayi",
+    targetAmount: 1600,
+    currentAmount: 430,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+
+  // ================= CATÉGORIE : URGENCE (5 cagnottes) =================
+  {
+    id: "11",
+    title: "Reconstruction du toit d'une famille sinistrée après les pluies à Goma",
+    category: "Urgence",
+    city: "Goma",
+    targetAmount: 1200,
+    currentAmount: 450,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "12",
+    title: "Aide alimentaire d'urgence pour 40 familles victimes d'inondations à Kinshasa",
+    category: "Urgence",
+    city: "Kinshasa",
+    targetAmount: 2500,
+    currentAmount: 1920,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "13",
+    title: "Forage d'un puits d'eau potable d'urgence pour un quartier de Kananga",
+    category: "Urgence",
+    city: "Kananga",
+    targetAmount: 3000,
+    currentAmount: 2100,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "14",
+    title: "Relogement d'urgence après l'incendie d'une habitation à Bukavu",
+    category: "Urgence",
+    city: "Bukavu",
+    targetAmount: 1100,
+    currentAmount: 670,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "15",
+    title: "Approvisionnement en kits d'hygiène et couvertures à Rutshuru",
+    category: "Urgence",
+    city: "Rutshuru",
+    targetAmount: 1500,
+    currentAmount: 980,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+
+  // ================= CATÉGORIE : ENTREPRENEURIAT (5 cagnottes) =================
+  {
+    id: "16",
+    title: "Achat d'un moulin à manioc pour une coopérative de femmes à Kikwit",
+    category: "Entrepreneuriat",
+    city: "Kikwit",
+    targetAmount: 1300,
+    currentAmount: 910,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "17",
+    title: "Lancement d'un atelier de couture moderne pour jeunes diplômés à Kinshasa",
+    category: "Entrepreneuriat",
+    city: "Kinshasa",
+    targetAmount: 1700,
+    currentAmount: 1120,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "18",
+    title: "Financement d'une ferme avicole communautaire à Kolwezi",
+    category: "Entrepreneuriat",
+    city: "Kolwezi",
+    targetAmount: 2200,
+    currentAmount: 1450,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "19",
+    title: "Acquisition de panneaux solaires pour un cybercafé étudiant à Lubumbashi",
+    category: "Entrepreneuriat",
+    city: "Lubumbashi",
+    targetAmount: 1900,
+    currentAmount: 760,
+    currency: "USD",
+    imageUrl: santeImg,
+    isVerified: true,
+  },
+  {
+    id: "20",
+    title: "Micro-crédit solidaire pour 10 maraîchères du marché de Matadi",
+    category: "Entrepreneuriat",
+    city: "Matadi",
+    targetAmount: 1000,
+    currentAmount: 850,
+    currency: "USD",
+    imageUrl: santeImg,
     isVerified: true,
   },
 ];
@@ -63,20 +247,27 @@ export default function CampaignsPage() {
     return matchesCategory && matchesSearch;
   });
 
+  // Compteur dynamique par catégorie
+  const getCategoryCount = (cat) => {
+    if (cat === "Toutes") return ALL_CAMPAIGNS.length;
+    return ALL_CAMPAIGNS.filter((c) => c.category === cat).length;
+  };
+
   return (
-    <div className="min-h-screen bg-neutral-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-100 py-6 sm:py-12 px-0 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-10">
+        {/* En-tête avec padding conservé sur mobile */}
+        <div className="hidden sm:block mb-6 sm:mb-10 px-4 sm:px-0">
           <span className="text-tosunga-green font-bold text-xs uppercase tracking-wider">
-            Toutes les causes vérifiées
+            Toutes les causes vérifiées ({filteredCampaigns.length})
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-tosunga-black mt-1">
+          <h1 className="font-serif text-2xl sm:text-4xl font-bold text-tosunga-black mt-1">
             Soutenez une urgence en RDC
           </h1>
         </div>
 
         {/* Barre de recherche et filtres */}
-        <div className="bg-tosunga-white p-4 rounded-2xl border border-neutral-200 shadow-sm mb-8 flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div className="bg-tosunga-white p-4 sm:rounded-2xl border-y sm:border border-neutral-200 shadow-sm mb-4 sm:mb-8 flex flex-col md:flex-row gap-3 sm:gap-4 justify-between items-center">
           <div className="relative w-full md:w-96">
             <Search className="absolute left-3.5 top-3 text-neutral-400" size={18} />
             <input
@@ -88,43 +279,61 @@ export default function CampaignsPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 no-scrollbar">
             <Filter size={16} className="text-neutral-500 shrink-0 mr-1" />
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
                   selectedCategory === cat
                     ? "bg-tosunga-black text-tosunga-white"
                     : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
                 }`}
               >
-                {cat}
+                <span>{cat}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                    selectedCategory === cat
+                      ? "bg-tosunga-green text-white"
+                      : "bg-neutral-200 text-neutral-600"
+                  }`}
+                >
+                  {getCategoryCount(cat)}
+                </span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Grille des résultats */}
+        {/* Grille des résultats : Pleine largeur sur mobile avec petit espace en dessous (gap-3) */}
         {filteredCampaigns.length === 0 ? (
-          <div className="text-center py-20 bg-tosunga-white rounded-3xl border border-neutral-200">
+          <div className="text-center py-20 mx-4 sm:mx-0 bg-tosunga-white rounded-3xl border border-neutral-200">
             <p className="text-neutral-500 font-medium">Aucune cagnotte ne correspond à votre recherche.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
             {filteredCampaigns.map((item) => {
               const progress = Math.min(Math.round((item.currentAmount / item.targetAmount) * 100), 100);
               return (
-                <div
+                                <div
                   key={item.id}
-                  className="bg-tosunga-white rounded-3xl border border-neutral-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                  className="bg-tosunga-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative h-52">
-                      <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
-                      <span className="absolute top-3 left-3 bg-tosunga-black text-tosunga-white text-xs font-bold px-3 py-1 rounded-full">
-                        {item.category} • {item.city}
+                    {/* Image pleine largeur mobile, nette et lumineuse (sans filtre sombre) */}
+                    <div className="relative w-full h-64 sm:h-56 bg-neutral-200">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-center brightness-105"
+                      />
+                      <span className="absolute top-3 left-3 bg-tosunga-black/90 backdrop-blur-sm text-tosunga-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                        <span>{item.category}</span>
+                        <span>•</span>
+                        <MapPin size={12} className="text-tosunga-green" />
+                        <span>{item.city}</span>
                       </span>
                       {item.isVerified && (
                         <span className="absolute top-3 right-3 bg-tosunga-green text-tosunga-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
@@ -133,33 +342,33 @@ export default function CampaignsPage() {
                       )}
                     </div>
 
-                    <div className="p-6">
-                      <h3 className="font-bold text-lg text-tosunga-black line-clamp-2 mb-4">
+                    <div className="p-4 sm:p-6">
+                      <h3 className="font-bold text-base sm:text-lg text-tosunga-black line-clamp-2 mb-3 sm:mb-4">
                         {item.title}
                       </h3>
 
                       <div className="w-full bg-neutral-200 rounded-full h-2.5 mb-2 overflow-hidden">
                         <div
                           style={{ width: `${progress}%` }}
-                          className="bg-tosunga-green h-2.5 rounded-full"
+                          className="bg-tosunga-green h-2.5 rounded-full transition-all duration-500"
                         />
                       </div>
 
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between items-center text-xs sm:text-sm">
                         <span className="font-extrabold text-tosunga-black">
-                          {item.currentAmount} {item.currency}
+                          {item.currentAmount.toLocaleString()} {item.currency}
                         </span>
-                        <span className="text-neutral-500">
-                          {progress}% sur {item.targetAmount} {item.currency}
+                        <span className="text-neutral-500 font-medium">
+                          {progress}% sur {item.targetAmount.toLocaleString()} {item.currency}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-6 pt-0">
+                  <div className="p-4 sm:p-6 pt-0">
                     <Link
                       to={`/cagnottes/${item.id}`}
-                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
+                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
                     >
                       <Heart size={18} /> Soutenir cette cause
                     </Link>
