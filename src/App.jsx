@@ -141,6 +141,7 @@ const AppContent = () => {
   const isDashboard = location.pathname.startsWith("/dashboard");
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
+
   // Détecte si l'utilisateur perd la connexion internet en RDC
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);

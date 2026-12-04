@@ -1,6 +1,9 @@
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useParams, useLocation, Link } from "react-router-dom";
+import { getCampaignById } from "../data/campaignsData";
+import PaymentModal from "../components/PaymentModal";
+
 import {
   ShieldCheck,
   FileText,
@@ -18,34 +21,51 @@ export default function CampaignDetailPage() {
   const [donorName, setDonorName] = useState("");
   const [donorPhone, setDonorPhone] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+
+  const location = useLocation();
+  const campaign = location.state?.campaign || getCampaignById(id);
 
   // Calcul automatique des commissions (Cause + Plateforme + Opérateur)
   const breakdown = calculateTransactionFees(Number(netAmount) || 0, currency);
+    const presetAmounts =
+    currency === "USD" ? [5, 10, 20, 50, 100] : new Array(2500, 5000, 10000, 25000, 50000);
 
-  // Données simulées (à remplacer par fetch(`/api/campaigns/${id}`))
-  const campaign = {
-    id: id || "1",
-    title: "Intervention chirurgicale urgente pour maman Béatrice à Kinshasa",
-    category: "Santé",
-    location: "Kinshasa, Gombe",
-    targetAmount: 1500,
-    currentAmount: 980,
-    story:
-      "Maman Béatrice souffre d'une complication cardiaque nécessitant une opération immédiate à l'hôpital général de Kinshasa. La famille a déjà réuni une partie des fonds mais il manque 520 USD pour bloquer le bloc opératoire.\n\nChaque contribution est versée directement sur le compte de l'hôpital sous supervision de Tosunga Ye.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&q=80&w=1000",
-  };
+  // 1. SÉCURITÉ PLACÉE EN PREMIER
+  if (!campaign) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center">
+        <h2 className="text-xl font-bold text-tosunga-black mb-2">
+          Cagnotte introuvable ou en cours de vérification
+        </h2>
+        <p className="text-sm text-neutral-500 mb-6 max-w-md">
+          Cette cause n'est plus disponible ou son identifiant est incorrect.
+        </p>
+        <Link
+          to="/cagnottes"
+          className="bg-tosunga-green hover:bg-tosunga-greenDark text-tosunga-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+        >
+          Voir toutes les cagnottes vérifiées
+        </Link>
+      </div>
+    );
+  }
 
+  // 2. CALCUL DE LA PROGRESSION
   const progress = Math.min(
     Math.round((campaign.currentAmount / campaign.targetAmount) * 100),
     100
   );
-  const presetAmounts = currency === "USD" ? [5, 10, 20, 50, 100] : [2500, 5000, 10000, 25000, 50000];
 
-  const handleDonate = async (e) => {
+  // Ouvre la modale plein écran mobile / centrée desktop
+  const handleOpenPaymentModal = (e) => {
     e.preventDefault();
-    if (netAmount <= 0) return;
+    if (Number(netAmount) <= 0) return;
+    setIsPaymentModalOpen(true);
+  };
 
+  // Envoi final vers votre serveur backend depuis la modale
+  const handleConfirmPayment = async ({ paymentMethod, email }) => {
     setLoading(true);
     try {
       const res = await fetch("http://localhost:5000/api/donate", {
@@ -58,8 +78,10 @@ export default function CampaignDetailPage() {
           operatorFee: breakdown.operatorFee,
           totalAmount: breakdown.totalToPay,
           currency,
+          paymentMethod,
           donorName,
           donorPhone,
+          donorEmail: email,
         }),
       });
       const data = await res.json();
@@ -95,7 +117,9 @@ export default function CampaignDetailPage() {
                 <span className="bg-tosunga-greenLight text-tosunga-green text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 border border-tosunga-green/20">
                   <ShieldCheck size={15} /> Dossier vérifié par Tosunga Ye
                 </span>
-                <span className="text-sm text-neutral-500">• {campaign.location}</span>
+                <span className="text-sm text-neutral-500">
+                  • {campaign.location || campaign.city}
+                </span>
               </div>
 
               <h1 className="font-serif text-2xl sm:text-3xl font-bold text-tosunga-black mb-4">
@@ -103,7 +127,7 @@ export default function CampaignDetailPage() {
               </h1>
 
               <p className="text-neutral-700 leading-relaxed whitespace-pre-line text-base">
-                {campaign.story}
+                {campaign.story || campaign.description}
               </p>
 
               {/* Encart Transparence */}
@@ -152,7 +176,7 @@ export default function CampaignDetailPage() {
               </div>
             </div>
 
-            <form onSubmit={handleDonate} className="space-y-5">
+            <form onSubmit={handleOpenPaymentModal} className="space-y-5">
               {/* Sélecteur de devise */}
               <div>
                 <label className="block text-xs font-bold uppercase text-neutral-500 mb-2">
@@ -179,62 +203,53 @@ export default function CampaignDetailPage() {
                 </div>
               </div>
 
-              {/* Montant net du don */}
+              {/* Montants prédéfinis */}
               <div>
                 <label className="block text-xs font-bold uppercase text-neutral-500 mb-2">
-                  2. Montant net pour la cause
+                  2. Montant du don ({currency})
                 </label>
                 <div className="grid grid-cols-3 gap-2 mb-3">
-                  {presetAmounts.map((preset) => (
+                  {presetAmounts.map((amt) => (
                     <button
                       type="button"
-                      key={preset}
-                      onClick={() => setNetAmount(preset)}
-                      className={`py-2 text-sm font-bold rounded-xl border transition-all cursor-pointer ${
-                        netAmount === preset
-                          ? "border-tosunga-green bg-tosunga-greenLight text-tosunga-green"
-                          : "border-neutral-200 text-tosunga-black hover:border-tosunga-black"
+                      key={amt}
+                      onClick={() => setNetAmount(amt)}
+                      className={`py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                        Number(netAmount) === amt
+                          ? "bg-tosunga-green text-tosunga-white border-tosunga-green"
+                          : "bg-neutral-50 text-tosunga-black border-neutral-200 hover:border-tosunga-green"
                       }`}
                     >
-                      {preset} {currency === "USD" ? "$" : "FC"}
+                      {amt.toLocaleString()} {currency}
                     </button>
                   ))}
                 </div>
                 <input
                   type="number"
-                  min={1}
-                  value={netAmount}
-                  onChange={(e) => setNetAmount(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 font-bold text-tosunga-black focus:outline-none focus:border-tosunga-green"
-                  placeholder="Autre montant..."
+                  min="1"
                   required
+                  value={netAmount}
+                  onChange={(e) => setNetAmount(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm font-bold focus:outline-none focus:border-tosunga-green"
                 />
               </div>
-
-              {/* Détail transparent des commissions */}
-              <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-200 space-y-2 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-tosunga-black pb-1 border-b border-neutral-200">
-                  <Info size={14} className="text-tosunga-green" /> Détail de votre contribution
-                </div>
-                <div className="flex justify-between text-neutral-700">
-                  <span>Don net pour le bénéficiaire :</span>
+              {/* Transparence des frais */}
+              <div className="bg-neutral-50 p-3.5 rounded-2xl border border-neutral-200 text-xs space-y-1.5">
+                <div className="flex justify-between text-neutral-600">
+                  <span>Don net pour la cause :</span>
                   <span className="font-bold text-tosunga-black">
                     {breakdown.netDonation} {currency}
                   </span>
                 </div>
-                                <div className="flex justify-between text-neutral-600">
-                  <span>Commission plateforme Tosunga Ye (5%) :</span>
+                <div className="flex justify-between text-neutral-500">
+                  <span className="flex items-center gap-1">
+                    Frais plateforme & opérateur <Info size={12} />
+                  </span>
                   <span>
-                    {breakdown.platformFee} {currency}
+                    {(breakdown.platformFee + breakdown.operatorFee).toFixed(2)} {currency}
                   </span>
                 </div>
-                <div className="flex justify-between text-neutral-600">
-                  <span>Frais opérateur Mobile Money / Carte (3.5%) :</span>
-                  <span>
-                    {breakdown.operatorFee} {currency}
-                  </span>
-                </div>
-                <div className="flex justify-between font-extrabold text-sm text-tosunga-black pt-2 border-t border-neutral-200">
+                <div className="flex justify-between font-extrabold text-tosunga-black pt-1.5 border-t border-neutral-200 text-sm">
                   <span>Total à payer :</span>
                   <span className="text-tosunga-green">
                     {breakdown.totalToPay} {currency}
@@ -242,54 +257,42 @@ export default function CampaignDetailPage() {
                 </div>
               </div>
 
-              {/* Infos Donateur */}
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  value={donorName}
-                  onChange={(e) => setDonorName(e.target.value)}
-                  placeholder="Votre nom (ou laisser vide pour Anonyme)"
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm text-tosunga-black focus:outline-none focus:border-tosunga-green"
-                />
-                <input
-                  type="tel"
-                  value={donorPhone}
-                  onChange={(e) => setDonorPhone(e.target.value)}
-                  placeholder="Numéro Mobile Money (ex: +243...)"
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm text-tosunga-black focus:outline-none focus:border-tosunga-green"
-                  required
-                />
-              </div>
-
-              {/* Bouton de paiement */}
+              {/* Bouton qui déclenche la modale plein écran mobile / PayPal & Mobile Money */}
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full bg-tosunga-green hover:bg-tosunga-greenDark text-tosunga-white font-extrabold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-base cursor-pointer"
+                className="w-full bg-tosunga-green hover:bg-tosunga-greenDark text-tosunga-white font-extrabold py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors text-base shadow-md cursor-pointer"
               >
-                {loading
-                  ? "Connexion sécurisée..."
-                  : `Payer ${breakdown.totalToPay} ${currency}`}
+                <Lock size={18} /> Payer {breakdown.totalToPay} {currency}
               </button>
 
-              {/* Logos Moyens de paiement */}
-              <div className="pt-2 border-t border-neutral-100 text-center">
-                <p className="text-[11px] text-neutral-500 flex items-center justify-center gap-1 mb-2">
-                  <Lock size={12} className="text-tosunga-green" /> Centralisé sur le compte marchand Tosunga Ye
-                </p>
-                <div className="flex items-center justify-center gap-2 text-[11px] font-bold text-neutral-700">
-                  <span className="flex items-center gap-1 bg-neutral-100 px-2.5 py-1 rounded-md">
-                    <Smartphone size={13} className="text-tosunga-green" /> M-Pesa • Airtel • Orange
-                  </span>
-                  <span className="flex items-center gap-1 bg-neutral-100 px-2.5 py-1 rounded-md">
-                    <CreditCard size={13} className="text-tosunga-black" /> Visa / MC
-                  </span>
-                </div>
+              <div className="flex items-center justify-center gap-3 text-[11px] text-neutral-500 font-medium">
+                <span className="flex items-center gap-1">
+                  <Smartphone size={13} className="text-tosunga-green" /> Mobile Money RDC
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1">
+                  <CreditCard size={13} className="text-tosunga-green" /> PayPal & Carte
+                </span>
               </div>
             </form>
           </div>
         </div>
       </div>
+
+      {/* Modale de paiement plein écran sur mobile */}
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        campaign={campaign}
+        breakdown={breakdown}
+        currency={currency}
+        donorName={donorName}
+        setDonorName={setDonorName}
+        donorPhone={donorPhone}
+        setDonorPhone={setDonorPhone}
+        onConfirmPayment={handleConfirmPayment}
+        loading={loading}
+      />
     </div>
   );
 }

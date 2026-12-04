@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { CAMPAIGNS_DATA } from "../data/campaignsData";
+
 import {
   Heart,
   ShieldCheck,
@@ -96,6 +98,8 @@ const FEATURED_CAMPAIGNS = [
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  // À l'intérieur de votre composant Home (ou juste au-dessus), prenez les 3 premières urgences :
+  const FEATURED_CAMPAIGNS = CAMPAIGNS_DATA.slice(0, 3);
 
   // Défilement automatique toutes les 5 secondes (sans boutons)
   useEffect(() => {
@@ -390,9 +394,8 @@ export default function Home() {
       </section>
 
 
-      {/* 3. GRILLE DES CAUSES URGENTES (Plein écran sur Mobile + Grille Pro Desktop) */}
+           {/* 3. GRILLE DES CAUSES URGENTES (Plein écran sur Mobile + Grille Pro Desktop) */}
       <section className="relative bg-white overflow-hidden py-10 sm:py-16 pb-14 sm:pb-20">
-        
         {/* 1. Grille quadrillée verte bien visible sur fond blanc */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -419,9 +422,8 @@ export default function Home() {
 
         {/* Conteneur principal centré au-dessus de la grille (z-10) */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* En-tête de section (ne pas fermer ce div avant la grille des cartes !) */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-10 gap-3">
+          {/* En-tête de section avec bouton Cagnottes modernisé */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-10 gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 text-tosunga-green font-bold text-xs uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-tosunga-green animate-pulse" />
@@ -431,108 +433,144 @@ export default function Home() {
                 Ils ont besoin de votre solidarité
               </h2>
             </div>
+
+            {/* Bouton "Voir toutes les cagnottes" amélioré */}
             <Link
               to="/cagnottes"
-              className="text-xs sm:text-sm font-bold text-tosunga-black hover:text-tosunga-green flex items-center gap-1.5 underline underline-offset-4 transition-colors"
+              className="group/btn inline-flex items-center gap-2.5 bg-tosunga-white hover:bg-tosunga-black text-tosunga-black hover:text-tosunga-white border-2 border-tosunga-black px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shadow-sm hover:shadow-md transition-all duration-300"
             >
-              Voir toutes les cagnottes <ArrowRight size={16} />
+              <span>Voir toutes les cagnottes</span>
+              <span className="bg-tosunga-green text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                RDC
+              </span>
+              <ArrowRight
+                size={16}
+                className="text-tosunga-green group-hover/btn:text-white group-hover/btn:translate-x-1 transition-transform duration-300"
+              />
             </Link>
           </div>
 
-        {/* Conteneur des cartes : Plein écran bord à bord sur Mobile (-mx-4), 3 colonnes sur Desktop */}
-        <div className="-mx-4 sm:mx-0 grid grid-cols-1 md:grid-cols-3 gap-0 sm:gap-6 lg:gap-7">
-          {FEATURED_CAMPAIGNS.map((item) => {
-            const progress = Math.min(
-              Math.round((item.currentAmount / item.targetAmount) * 100),
-              100
-            );
+          {/* Conteneur des cartes : Plein écran bord à bord sur Mobile (-mx-4), 3 colonnes sur Desktop */}
+          <div className="-mx-4 sm:mx-0 grid grid-cols-1 md:grid-cols-3 gap-0 sm:gap-6 lg:gap-7">
+            {FEATURED_CAMPAIGNS.map((item) => {
+              const progress = Math.min(
+                Math.round((item.currentAmount / item.targetAmount) * 100),
+                100
+              );
 
-            return (
-              <motion.article
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45 }}
-                className="group relative bg-tosunga-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200/90 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between mb-6 sm:mb-0 last:mb-2"
-              >
-                                <div>
-                  {/* Image : Hauteur optimisée et proportionnée sur mobile (h-56) et desktop (sm:h-48 lg:h-52) */}
-                  <div className="relative h-56 sm:h-48 lg:h-52 overflow-hidden bg-neutral-900">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    {/* Dégradé subtil en haut et en bas pour faire ressortir les badges */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 pointer-events-none" />
-
-                    {/* Badge Catégorie & Ville */}
-                    <span className="absolute top-3 left-3 bg-tosunga-black/85 backdrop-blur-md text-tosunga-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/10">
-                      {item.category} • {item.city}
-                    </span>
-
-                    {/* Badge Vérifié */}
-                    {item.isVerified && (
-                      <span className="absolute top-3 right-3 bg-tosunga-green text-tosunga-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md">
-                        <ShieldCheck size={13} /> Vérifié
-                      </span>
-                    )}
-
-                    {/* Temps restant affiché en bas de l'image */}
-                    <span className="absolute bottom-2.5 left-3 text-[11px] font-semibold text-white/95 bg-black/55 backdrop-blur-sm px-2.5 py-0.5 rounded-md">
-                      ⏳ {item.daysLeft} jours restants
-                    </span>
-                  </div>
-
-                  {/* Corps de la carte compacté */}
-                  <div className="p-4 sm:p-5">
-                    <h3 className="font-bold text-base sm:text-[15px] lg:text-base text-tosunga-black line-clamp-2 min-h-[44px] leading-snug mb-3 group-hover:text-tosunga-green transition-colors">
-                      {item.title}
-                    </h3>
-
-                    {/* Barre de progression visuelle */}
-                    <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden mb-2 border border-neutral-200/60">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${progress}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
-                        className="h-full bg-tosunga-green rounded-full"
+              return (
+                <motion.article
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.45 }}
+                  className="group relative bg-tosunga-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200/90 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between mb-6 sm:mb-0 last:mb-2"
+                >
+                  <div>
+                    {/* Image cliquable avec transmission des données vers CampaignDetailPage */}
+                    <Link
+                      to={`/cagnottes/${item.id}`}
+                      state={{ campaign: item }}
+                      className="block relative h-56 sm:h-48 lg:h-52 overflow-hidden bg-neutral-900"
+                    >
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                    </div>
+                      {/* Dégradé subtil en haut et en bas pour faire ressortir les badges */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 pointer-events-none" />
 
-                    {/* Montants récoltés vs objectif */}
-                    <div className="flex justify-between items-baseline text-sm">
-                      <div>
-                        <span className="font-extrabold text-sm sm:text-base text-tosunga-black">
-                          {item.currentAmount.toLocaleString()} {item.currency}
-                        </span>
-                        <span className="text-[11px] text-neutral-500 ml-1">récoltés</span>
-                      </div>
-                      <span className="text-[11px] font-bold text-tosunga-green bg-tosunga-green/10 px-2 py-0.5 rounded-md">
-                        {progress}% sur {item.targetAmount.toLocaleString()} {item.currency}
+                      {/* Badge Catégorie & Ville */}
+                      <span className="absolute top-3 left-3 bg-tosunga-black/85 backdrop-blur-md text-tosunga-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/10">
+                        {item.category} • {item.city}
                       </span>
+
+                      {/* Badge Vérifié */}
+                      {item.isVerified && (
+                        <span className="absolute top-3 right-3 bg-tosunga-green text-tosunga-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md">
+                          <ShieldCheck size={13} /> Vérifié
+                        </span>
+                      )}
+
+                      {/* Temps restant affiché en bas de l'image */}
+                      {item.daysLeft && (
+                        <span className="absolute bottom-2.5 left-3 text-[11px] font-semibold text-white/95 bg-black/55 backdrop-blur-sm px-2.5 py-0.5 rounded-md">
+                          ⏳ {item.daysLeft} jours restants
+                        </span>
+                      )}
+                    </Link>
+
+                    {/* Corps de la carte compacté */}
+                    <div className="p-4 sm:p-5">
+                      <Link
+                        to={`/cagnottes/${item.id}`}
+                        state={{ campaign: item }}
+                      >
+                        <h3 className="font-bold text-base sm:text-[15px] lg:text-base text-tosunga-black line-clamp-2 min-h-[44px] leading-snug mb-3 group-hover:text-tosunga-green transition-colors">
+                          {item.title}
+                        </h3>
+                      </Link>
+
+                      {/* Barre de progression visuelle */}
+                      <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden mb-2 border border-neutral-200/60">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${progress}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.8, ease: "easeOut" }}
+                          className="h-full bg-tosunga-green rounded-full"
+                        />
+                      </div>
+
+                      {/* Montants récoltés vs objectif */}
+                      <div className="flex justify-between items-baseline text-sm">
+                        <div>
+                          <span className="font-extrabold text-sm sm:text-base text-tosunga-black">
+                            {item.currentAmount.toLocaleString()} {item.currency}
+                          </span>
+                          <span className="text-[11px] text-neutral-500 ml-1">
+                            récoltés
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-bold text-tosunga-green bg-tosunga-green/10 px-2 py-0.5 rounded-md">
+                          {progress}% sur {item.targetAmount.toLocaleString()}{" "}
+                          {item.currency}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Pied de carte : Bouton d'action affiné */}
-                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0">
-                  <Link
-                    to={`/cagnottes/${item.id}`}
-                    className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-2.5 sm:py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 shadow-sm hover:shadow-md text-xs sm:text-sm"
-                  >
-                    <Heart size={16} className="shrink-0" />
-                    <span>Soutenir cette cause</span>
-                  </Link>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+                  {/* Pied de carte : Bouton d'action relié avec les données de la cagnotte */}
+                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0">
+                    <Link
+                      to={`/cagnottes/${item.id}`}
+                      state={{ campaign: item }}
+                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-2.5 sm:py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 shadow-sm hover:shadow-md text-xs sm:text-sm"
+                    >
+                      <Heart size={16} className="shrink-0" />
+                      <span>Soutenir cette cause</span>
+                    </Link>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {/* Bouton secondaire mobile en bas de grille pour explorer toutes les cagnottes */}
+          <div className="mt-6 sm:hidden">
+            <Link
+              to="/cagnottes"
+              className="w-full bg-tosunga-green hover:bg-tosunga-greenDark text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 text-sm shadow-md transition-colors"
+            >
+              <span>Explorer toutes les urgences en RDC</span>
+              <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
+
 
       {/* 4. APPEL INVESTISSEURS & PARTENAIRES */}
       <section className="bg-neutral-100 py-16 border-t border-neutral-200">

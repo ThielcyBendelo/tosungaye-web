@@ -14,6 +14,7 @@ import {
   Info,
   HelpCircle,
   Home,
+  ChevronDown,
 } from "lucide-react";
 
 const SEARCHABLE_CAUSES = [
@@ -65,9 +66,12 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAboutDesktopOpen, setIsAboutDesktopOpen] = useState(false);
+  const [isAboutMobileOpen, setIsAboutMobileOpen] = useState(false);
+
+
   const searchInputRef = useRef(null);
-
-
+  const aboutDropdownRef = useRef(null);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -77,10 +81,24 @@ export default function Navbar() {
       } else if (e.key === "Escape") {
         setIsSearchOpen(false);
         setIsMobileMenuOpen(false);
+        setIsAboutDesktopOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        aboutDropdownRef.current &&
+        !aboutDropdownRef.current.contains(event.target)
+      ) {
+        setIsAboutDesktopOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   useEffect(() => {
@@ -111,9 +129,25 @@ export default function Navbar() {
 
   const handleNavigate = (path) => {
     setIsMobileMenuOpen(false);
+    setIsAboutDesktopOpen(false);
+    setIsAboutMobileOpen(false);
     setIsSearchOpen(false);
     setSearchQuery("");
     navigate(path);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const query = searchQuery.trim();
+    if (!query) return;
+
+    searchInputRef.current?.blur();
+
+    if (searchResults.length === 1) {
+      handleNavigate(`/cagnottes/${searchResults[0].id}`);
+    } else {
+      handleNavigate(`/cagnottes?search=${encodeURIComponent(query)}`);
+    }
   };
 
   const navItems = [
@@ -123,6 +157,20 @@ export default function Navbar() {
     { href: "/transparence", label: "Transparence", icon: ShieldCheck },
     { href: "/a-propos", label: "Pourquoi nous", icon: Info },
   ];
+
+  const aboutSubItems = [
+    { href: "/a-propos", label: "À propos de nous" },
+    { href: "/faq", label: "FAQ" },
+    { href: "/clients-satisfaits", label: "Clients satisfaits" },
+    { href: "/comment-ca-marche", label: "Comment ça fonctionne" },
+    { href: "/notre-mission", label: "Notre mission" },
+    { href: "/politique-confidentialite", label: "Politique de confidentialité" },
+    { href: "/contact", label: "Nous contacter" },
+  ];
+
+  const isAboutActive = aboutSubItems.some(
+    (sub) => location.pathname === sub.href
+  );
 
   return (
     <>
@@ -146,27 +194,83 @@ export default function Navbar() {
               </div>
             </div>
 
-                        {/* Navigation Desktop sur une seule ligne */}
+                                    {/* Navigation Desktop sur une seule ligne */}
             <div className="hidden lg:flex items-center gap-1 whitespace-nowrap">
-              {navItems.map((item) => {
-                const isActive = location.pathname === item.href;
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => handleNavigate(item.href)}
-                    className={`px-3 py-2 rounded-xl text-xs xl:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-tosunga-greenLight text-tosunga-green"
-                        : "text-neutral-700 hover:text-tosunga-black hover:bg-neutral-100"
+              {navItems
+                .filter((item) => item.href !== "/a-propos")
+                .map((item) => {
+                  const isActive = location.pathname === item.href;
+                  return (
+                    <button
+                      key={item.href}
+                      onClick={() => handleNavigate(item.href)}
+                      className={`px-3 py-2 rounded-xl text-xs xl:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-tosunga-greenLight text-tosunga-green"
+                          : "text-neutral-700 hover:text-tosunga-black hover:bg-neutral-100"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+
+              {/* Catégorie déroulante : À propos */}
+              <div className="relative" ref={aboutDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsAboutDesktopOpen((prev) => !prev)}
+                  className={`px-3 py-2 rounded-xl text-xs xl:text-sm font-bold whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    isAboutActive || isAboutDesktopOpen
+                      ? "bg-tosunga-greenLight text-tosunga-green"
+                      : "text-neutral-700 hover:text-tosunga-black hover:bg-neutral-100"
+                  }`}
+                >
+                  <span>À propos</span>
+                  <ChevronDown
+                    size={15}
+                    className={`transition-transform duration-200 ${
+                      isAboutDesktopOpen ? "rotate-180 text-tosunga-green" : ""
                     }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {isAboutDesktopOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-neutral-200 shadow-xl py-2 z-50"
+                    >
+                      {aboutSubItems.map((sub) => {
+                        const subActive = location.pathname === sub.href;
+                        return (
+                          <button
+                            key={sub.href}
+                            type="button"
+                            onClick={() => handleAboutSubClick(sub.href)}
+                            className={`w-full text-left px-4 py-2.5 text-xs xl:text-sm font-bold transition-colors cursor-pointer flex items-center justify-between ${
+                              subActive
+                                ? "bg-tosunga-greenLight text-tosunga-green"
+                                : "text-neutral-700 hover:bg-neutral-50 hover:text-tosunga-black"
+                            }`}
+                          >
+                            <span>{sub.label}</span>
+                            {subActive && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-tosunga-green" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
-                        {/* Actions Droite : Recherche compacte + CTA */}
+            {/* Actions Droite : Recherche compacte + CTA */}
             <div className="flex items-center gap-2 shrink-0">
               {/* Bouton de recherche compact */}
               <button
@@ -189,7 +293,7 @@ export default function Navbar() {
                 <span>Demander de l'aide</span>
               </button>
 
-                            {/* Bouton Menu Mobile */}
+              {/* Bouton Menu Mobile */}
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -203,7 +307,8 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* MENU MOBILE PLEIN ÉCRAN (En dehors de <nav>, masque automatiquement la barre inférieure) */}
+
+            {/* MENU MOBILE PLEIN ÉCRAN SUR FOND BLANC (Masque automatiquement la barre inférieure) */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -211,64 +316,123 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: "100%" }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-[90] h-[100dvh] lg:hidden bg-tosunga-black text-tosunga-white flex flex-col justify-between p-6 overflow-y-auto"
+            style={{ backgroundColor: "#FFFFFF" }}
+            className="fixed inset-0 z-[90] h-[100dvh] lg:hidden bg-white text-tosunga-black flex flex-col justify-between p-6 overflow-y-auto"
           >
             {/* En-tête du menu plein écran */}
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-5">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-5">
               <div className="flex items-center gap-2.5">
-                <div className="bg-tosunga-green text-tosunga-white p-2 rounded-xl">
+                <div className="bg-tosunga-black text-tosunga-green p-2 rounded-xl">
                   <HeartHandshake size={24} />
                 </div>
-                <span className="text-xl font-extrabold tracking-tight">
+                <span className="text-xl font-extrabold tracking-tight text-tosunga-black">
                   Tosunga<span className="text-tosunga-green">Ye</span>
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-2.5 rounded-xl bg-neutral-900 text-neutral-300 hover:text-tosunga-white border border-neutral-800 cursor-pointer"
+                className="p-2.5 rounded-xl bg-neutral-100 text-tosunga-black hover:bg-tosunga-black hover:text-white border border-neutral-200 cursor-pointer transition-colors"
                 aria-label="Fermer le menu"
               >
                 <X size={22} />
               </button>
             </div>
 
-            {/* Liens principaux en grand format */}
-            <div className="my-auto py-8 space-y-3">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.href;
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => handleNavigate(item.href)}
-                    className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl text-base font-bold transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-tosunga-green text-tosunga-white shadow-lg"
-                        : "bg-neutral-900/80 text-neutral-200 hover:bg-neutral-800"
+            {/* Liens principaux + Catégorie dépliable "À propos" */}
+            <div className="my-auto py-6 space-y-3">
+              {navItems
+                .filter((item) => item.href !== "/a-propos")
+                .map((item) => {
+                  const Icon = item.icon;
+                  const isActive = location.pathname === item.href;
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => handleNavigate(item.href)}
+                      className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl text-base font-bold transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-tosunga-green text-white shadow-md"
+                          : "bg-neutral-100 text-tosunga-black hover:bg-neutral-200/80"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3.5">
+                        <Icon
+                          size={20}
+                          className={isActive ? "text-white" : "text-tosunga-green"}
+                        />
+                        {item.label}
+                      </span>
+                      <ArrowRight size={18} className="opacity-60" />
+                    </button>
+                  );
+                })}
+
+              {/* Catégorie "À propos" avec sous-catégories dépliables */}
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-100 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setIsAboutMobileOpen((prev) => !prev)}
+                  className={`w-full flex items-center justify-between px-5 py-4 text-base font-bold transition-all cursor-pointer ${
+                    isAboutActive || isAboutMobileOpen
+                      ? "bg-tosunga-greenLight text-tosunga-green"
+                      : "text-tosunga-black hover:bg-neutral-200/80"
+                  }`}
+                >
+                  <span className="flex items-center gap-3.5">
+                    <Info
+                      size={20}
+                      className={
+                        isAboutActive || isAboutMobileOpen
+                          ? "text-tosunga-green"
+                          : "text-sky-600"
+                      }
+                    />
+                    <span>À propos</span>
+                  </span>
+                  <ChevronDown
+                    size={20}
+                    className={`transition-transform duration-200 ${
+                      isAboutMobileOpen ? "rotate-180 text-tosunga-green" : "opacity-60"
                     }`}
-                  >
-                    <span className="flex items-center gap-3.5">
-                      <Icon
-                        size={20}
-                        className={isActive ? "text-tosunga-white" : "text-tosunga-green"}
-                      />
-                      {item.label}
-                    </span>
-                    <ArrowRight size={18} className="opacity-60" />
-                  </button>
-                );
-              })}
+                  />
+                </button>
+
+                {isAboutMobileOpen && (
+                  <div className="bg-white border-t border-neutral-200 p-2 space-y-1">
+                    {aboutSubItems.map((sub) => {
+                      const subActive = location.pathname === sub.href;
+                      return (
+                        <button
+                          key={sub.href}
+                          type="button"
+                          onClick={() => handleNavigate(sub.href)}
+                          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                            subActive
+                              ? "bg-tosunga-greenLight text-tosunga-green"
+                              : "text-neutral-700 hover:bg-neutral-100 hover:text-tosunga-black"
+                          }`}
+                        >
+                          <span>{sub.label}</span>
+                          <ArrowRight size={15} className="text-neutral-400" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Pied du menu plein écran : Bouton d'action rapide */}
-            <div className="pt-4 border-t border-neutral-800 space-y-3">
+            <div className="pt-4 border-t border-neutral-200 space-y-3">
               <button
+                type="button"
                 onClick={() => handleNavigate("/demander-aide")}
-                className="w-full flex items-center justify-center gap-2 bg-tosunga-white text-tosunga-black font-extrabold py-4 rounded-2xl shadow-lg cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 bg-tosunga-black hover:bg-tosunga-green text-white font-extrabold py-4 rounded-2xl shadow-lg transition-colors cursor-pointer"
               >
                 <PlusCircle size={20} className="text-tosunga-green" />
-                Lancer un appel à l'aide
+                <span>Lancer un appel à l'aide</span>
               </button>
               <p className="text-center text-[11px] text-neutral-500">
                 Plateforme solidaire enregistrée en RDC • Mobile Money & Visa
@@ -278,153 +442,183 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
+
       <AnimatePresence>
-        {isSearchOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[100] bg-tosunga-black/95 backdrop-blur-xl flex flex-col"
-          >
-            <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-8 pb-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-tosunga-white">
-                <HeartHandshake size={24} className="text-tosunga-green" />
-                <span className="font-extrabold text-lg">
-                  Recherche <span className="text-tosunga-green">Tosunga Ye</span>
-                </span>
-                </div>
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(false)}
-                className="flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-tosunga-white px-4 py-2 rounded-xl text-xs font-bold border border-neutral-800 transition-colors cursor-pointer"
-              >
-                <span>Fermer (Échap)</span>
-                <X size={16} />
-              </button>
-            </div>
+  {isSearchOpen && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[100] bg-tosunga-black/95 backdrop-blur-xl flex flex-col"
+    >
+      <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-8 pb-4 flex items-center justify-between">
+        <div className="flex items-center gap-2 text-tosunga-white">
+          <HeartHandshake size={24} className="text-tosunga-green" />
+          <span className="font-extrabold text-lg">
+            Recherche <span className="text-tosunga-green">Tosunga Ye</span>
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsSearchOpen(false)}
+          className="flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-tosunga-white px-4 py-2 rounded-xl text-xs font-bold border border-neutral-800 transition-colors cursor-pointer"
+        >
+          <span>Fermer</span>
+          <X size={16} />
+        </button>
+      </div>
 
-            <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 mt-4">
-              <div className="relative flex items-center">
-                <Search
-                  size={24}
-                  className="absolute left-5 text-tosunga-green pointer-events-none"
-                />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tapez une ville (Kinshasa, Goma...), un nom ou une urgence (Santé, École)..."
-                  className="w-full bg-tosunga-white text-tosunga-black placeholder-neutral-400 text-base sm:text-xl font-semibold pl-14 pr-12 py-5 rounded-2xl border-2 border-tosunga-green focus:outline-none shadow-2xl"
-                />
-                {searchQuery.length > 0 && (
+      <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 mt-4">
+        {/* Balise <form> indispensable pour capter "Entrée" sur PC et "Rechercher" sur Smartphone */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const query = searchQuery.trim();
+            if (!query) return;
+
+            // Ferme le clavier sur smartphone pour bien voir les résultats
+            searchInputRef.current?.blur();
+
+            // Si un seul résultat correspond exactement, ouvre directement la cagnotte
+            if (searchResults.length === 1) {
+              handleNavigate(`/cagnottes/${searchResults[0].id}`);
+            } else if (searchResults.length > 1) {
+              // Redirige vers la page des cagnottes avec le filtre appliqué
+              handleNavigate(`/cagnottes?q=${encodeURIComponent(query)}`);
+            }
+          }}
+          className="relative flex items-center"
+        >
+          <Search
+            size={24}
+            className="absolute left-5 text-tosunga-green pointer-events-none"
+          />
+          <input
+            ref={searchInputRef}
+            type="search"
+            enterKeyHint="search"
+            autoFocus
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tapez une ville (Kinshasa, Goma...), un nom ou une urgence (Santé, École)..."
+            className="w-full bg-tosunga-white text-tosunga-black placeholder-neutral-400 text-base sm:text-xl font-semibold pl-14 pr-12 py-5 rounded-2xl border-2 border-tosunga-green focus:outline-none shadow-2xl [&::-webkit-search-cancel-button]:hidden"
+          />
+          {searchQuery.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                searchInputRef.current?.focus();
+              }}
+              className="absolute right-4 p-1.5 text-neutral-400 hover:text-tosunga-black cursor-pointer"
+              aria-label="Effacer"
+            >
+              <X size={20} />
+            </button>
+          )}
+        </form>
+
+        {searchQuery.trim().length === 0 && (
+          <div className="mt-6 space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+              Recherches fréquentes en RDC
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {["Kinshasa", "Santé", "Goma", "Éducation", "Lubumbashi", "Urgence"].map(
+                (tag) => (
                   <button
+                    key={tag}
                     type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-4 p-1.5 text-neutral-400 hover:text-tosunga-black cursor-pointer"
-                    aria-label="Effacer"
+                    onClick={() => setSearchQuery(tag)}
+                    className="bg-neutral-900 hover:bg-tosunga-green text-tosunga-white text-xs font-bold px-4 py-2 rounded-xl border border-neutral-800 transition-colors cursor-pointer"
                   >
-                    <X size={20} />
+                    {tag}
                   </button>
-                )}
-              </div>
-
-              {searchQuery.trim().length === 0 && (
-                <div className="mt-6 space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                    Recherches fréquentes en RDC
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {["Kinshasa", "Santé", "Goma", "Éducation", "Lubumbashi", "Urgence"].map(
-                      (tag) => (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => setSearchQuery(tag)}
-                          className="bg-neutral-900 hover:bg-tosunga-green text-tosunga-white text-xs font-bold px-4 py-2 rounded-xl border border-neutral-800 transition-colors cursor-pointer"
-                        >
-                          {tag}
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
+                )
               )}
             </div>
-
-            <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 mt-6 flex-1 overflow-y-auto pb-12">
-              {searchQuery.trim().length > 0 && (
-                <div className="space-y-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                    {searchResults.length} résultat(s) trouvé(s) pour « {searchQuery} »
-                  </p>
-
-                  {searchResults.length === 0 ? (
-                    <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-8 text-center">
-                      <p className="text-neutral-300 font-semibold">
-                        Aucune cagnotte ne correspond à « {searchQuery} ».
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleNavigate("/cagnottes")}
-                        className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-tosunga-green hover:underline cursor-pointer"
-                      >
-                        Voir toutes les causes vérifiées <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-3">
-                      {searchResults.map((cause) => {
-                        const progress = Math.min(
-                          Math.round((cause.currentAmount / cause.targetAmount) * 100),
-                          100
-                        );
-                        return (
-                          <motion.div
-                            key={cause.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            onClick={() => handleNavigate(`/cagnottes/${cause.id}`)}
-                            className="bg-tosunga-white hover:bg-tosunga-greenLight p-4 sm:p-5 rounded-2xl border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-colors group"
-                          >
-                            <div className="space-y-1.5">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="bg-tosunga-black text-tosunga-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
-                                  {cause.category}
-                                </span>
-                                <span className="flex items-center gap-1 text-xs font-semibold text-neutral-500">
-                                  <MapPin size={12} className="text-tosunga-green" /> {cause.city}
-                                </span>
-                                <span className="flex items-center gap-1 text-xs font-semibold text-tosunga-green">
-                                  <ShieldCheck size={13} /> Vérifié
-                                </span>
-                              </div>
-                              <h3 className="font-bold text-base text-tosunga-black group-hover:text-tosunga-greenDark transition-colors">
-                                {cause.title}
-                              </h3>
-                              <p className="text-xs text-neutral-600">
-                                Collecté : <strong>{cause.currentAmount} {cause.currency}</strong> sur{" "}
-                                {cause.targetAmount} {cause.currency} ({progress}%)
-                              </p>
-                            </div>
-
-                            <div className="shrink-0">
-                              <span className="inline-flex items-center gap-1.5 bg-tosunga-green text-tosunga-white text-xs font-bold px-4 py-2.5 rounded-xl">
-                                Soutenir <ArrowRight size={14} />
-                              </span>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
-    </>
+      </div>
+
+      <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 mt-6 flex-1 overflow-y-auto pb-12">
+        {searchQuery.trim().length > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                {searchResults.length} résultat(s) trouvé(s) pour « {searchQuery} »
+              </p>
+              <span className="hidden sm:inline text-[11px] text-neutral-500">
+                Appuyez sur <kbd className="bg-neutral-800 text-neutral-300 px-1.5 py-0.5 rounded">Entrée</kbd> pour valider
+              </span>
+            </div>
+
+            {searchResults.length === 0 ? (
+              <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-8 text-center">
+                <p className="text-neutral-300 font-semibold">
+                  Aucune cagnotte ne correspond à « {searchQuery} ».
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate("/cagnottes")}
+                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-tosunga-green hover:underline cursor-pointer"
+                >
+                  Voir toutes les causes vérifiées <ArrowRight size={14} />
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3">
+                {searchResults.map((cause) => {
+                  const progress = Math.min(
+                    Math.round((cause.currentAmount / cause.targetAmount) * 100),
+                    100
+                  );
+                  return (
+                    <motion.div
+                      key={cause.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      onClick={() => handleNavigate(`/cagnottes/${cause.id}`)}
+                      className="bg-tosunga-white hover:bg-tosunga-greenLight p-4 sm:p-5 rounded-2xl border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-colors group"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="bg-tosunga-black text-tosunga-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
+                            {cause.category}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs font-semibold text-neutral-500">
+                            <MapPin size={12} className="text-tosunga-green" /> {cause.city}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs font-semibold text-tosunga-green">
+                            <ShieldCheck size={13} /> Vérifié
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-base text-tosunga-black group-hover:text-tosunga-greenDark transition-colors">
+                          {cause.title}
+                        </h3>
+                        <p className="text-xs text-neutral-600">
+                          Collecté : <strong>{cause.currentAmount} {cause.currency}</strong> sur{" "}
+                          {cause.targetAmount} {cause.currency} ({progress}%)
+                        </p>
+                      </div>
+
+                      <div className="shrink-0">
+                        <span className="inline-flex items-center gap-1.5 bg-tosunga-green text-tosunga-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                          Soutenir <ArrowRight size={14} />
+                        </span>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )}
+</AnimatePresence>
+   </>
   );
 }

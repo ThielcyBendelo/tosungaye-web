@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef  } from "react";
 import { Link } from "react-router-dom";
-import { Search, ShieldCheck, Heart, Filter, MapPin } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Search, ShieldCheck, Heart, Filter, MapPin, X } from "lucide-react";
+import { CAMPAIGNS_DATA } from "../data/campaignsData";
+import CampaignCard from "../components/CampaignCard";
+import { getCampaignImage } from "../utils/campaignImageLoader";
+
 import santeImg from "../assets/sante.jpeg";
 
 const ALL_CAMPAIGNS = [
@@ -238,20 +243,49 @@ const CATEGORIES = ["Toutes", "Santé", "Éducation", "Urgence", "Entrepreneuria
 export default function CampaignsPage() {
   const [selectedCategory, setSelectedCategory] = useState("Toutes");
   const [searchQuery, setSearchQuery] = useState("");
+  const filterInputRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const filteredCampaigns = ALL_CAMPAIGNS.filter((c) => {
-    const matchesCategory = selectedCategory === "Toutes" || c.category === selectedCategory;
-    const matchesSearch =
-      c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.city.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  useEffect(() => {
+    const urlQuery = searchParams.get("search") || searchParams.get("q");
+    if (urlQuery) {
+      setSearchQuery(urlQuery);
+    }
+  }, [searchParams]);
 
-  // Compteur dynamique par catégorie
-  const getCategoryCount = (cat) => {
-    if (cat === "Toutes") return ALL_CAMPAIGNS.length;
-    return ALL_CAMPAIGNS.filter((c) => c.category === cat).length;
+  const handleFilterSubmit = (e) => {
+    e.preventDefault();
+    filterInputRef.current?.blur();
+    if (searchQuery.trim()) {
+      setSearchParams({ search: searchQuery.trim() });
+    } else {
+      setSearchParams({});
+    }
   };
+
+  const rawList = ALL_CAMPAIGNS.length > 0 ? ALL_CAMPAIGNS : CAMPAIGNS_DATA;
+
+// Associe automatiquement à chaque carte l'image de src/assets/campaigns/ selon son ID
+const campaignsList = rawList.map((item) => ({
+  ...item,
+  imageUrl: getCampaignImage(item.id, item.imageUrl),
+}));
+
+const filteredCampaigns = campaignsList.filter((c) => {
+  const matchesCategory = selectedCategory === "Toutes" || c.category === selectedCategory;
+  const matchesSearch =
+    c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    c.city.toLowerCase().includes(searchQuery.toLowerCase());
+  return matchesCategory && matchesSearch;
+});
+
+const getCategoryCount = (cat) => {
+  if (cat === "Toutes") return campaignsList.length;
+  return campaignsList.filter((c) => c.category === cat).length;
+};
+
+
+
 
   return (
     <div className="min-h-screen bg-neutral-100 py-6 sm:py-12 px-0 sm:px-6 lg:px-8">
@@ -267,80 +301,96 @@ export default function CampaignsPage() {
         </div>
 
         {/* Barre de recherche et filtres */}
-        <div className="bg-tosunga-white p-4 sm:rounded-2xl border-y sm:border border-neutral-200 shadow-sm mb-4 sm:mb-8 flex flex-col md:flex-row gap-3 sm:gap-4 justify-between items-center">
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-3.5 top-3 text-neutral-400" size={18} />
-            <input
-              type="text"
-              placeholder="Rechercher par ville (Kinshasa, Goma...) ou mot-clé"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-tosunga-green"
-            />
-          </div>
+<div className="bg-tosunga-white p-4 sm:rounded-2xl border-y sm:border border-neutral-200 shadow-sm mb-4 sm:mb-8 flex flex-col md:flex-row gap-3 sm:gap-4 justify-between items-center">
+  <form onSubmit={handleFilterSubmit} className="relative w-full md:w-96">
+    <Search className="absolute left-3.5 top-3 text-neutral-400 pointer-events-none" size={18} />
+    <input
+      ref={filterInputRef}
+      type="search"
+      enterKeyHint="search"
+      placeholder="Rechercher par ville (Kinshasa, Goma...) ou mot-clé"
+      value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+      className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-tosunga-green [&::-webkit-search-cancel-button]:hidden"
+    />
+    {searchQuery.length > 0 && (
+      <button
+        type="button"
+        onClick={() => {
+          setSearchQuery("");
+          setSearchParams({});
+          filterInputRef.current?.focus();
+        }}
+        className="absolute right-3 top-2.5 text-neutral-400 hover:text-tosunga-black cursor-pointer"
+        aria-label="Effacer la recherche"
+      >
+        <X size={16} />
+      </button>
+    )}
+  </form>
 
-          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 no-scrollbar">
-            <Filter size={16} className="text-neutral-500 shrink-0 mr-1" />
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  selectedCategory === cat
-                    ? "bg-tosunga-black text-tosunga-white"
-                    : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
-                }`}
-              >
-                <span>{cat}</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                    selectedCategory === cat
-                      ? "bg-tosunga-green text-white"
-                      : "bg-neutral-200 text-neutral-600"
-                  }`}
-                >
-                  {getCategoryCount(cat)}
+  <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 no-scrollbar">
+    <Filter size={16} className="text-neutral-500 shrink-0 mr-1" />
+    {CATEGORIES.map((cat) => (
+      <button
+        key={cat}
+        onClick={() => setSelectedCategory(cat)}
+        className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
+          selectedCategory === cat
+            ? "bg-tosunga-black text-tosunga-white"
+            : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+        }`}
+      >
+        <span>{cat}</span>
+        <span
+          className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+            selectedCategory === cat
+              ? "bg-tosunga-green text-white"
+              : "bg-neutral-200 text-neutral-600"
+          }`}
+        >
+          {getCategoryCount(cat)}
+        </span>
+      </button>
+    ))}
+  </div>
+</div>
+
+{/* Grille des résultats : Pleine largeur sur mobile avec petit espace en dessous (gap-3) */}
+{filteredCampaigns.length === 0 ? (
+  <div className="text-center py-20 mx-4 sm:mx-0 bg-tosunga-white rounded-3xl border border-neutral-200">
+    <p className="text-neutral-500 font-medium">Aucune cagnotte ne correspond à votre recherche.</p>
+  </div>
+) : (
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
+    {filteredCampaigns.map((item) => {
+      const progress = Math.min(Math.round((item.currentAmount / item.targetAmount) * 100), 100);
+      return (
+        <div
+          key={item.id}
+          className="bg-tosunga-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+        >
+          <div>
+            {/* Image pleine largeur mobile, nette et lumineuse (sans filtre sombre) */}
+            <div className="relative w-full h-64 sm:h-56 bg-neutral-200">
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                loading="lazy"
+                className="w-full h-full object-cover object-center brightness-105"
+              />
+              <span className="absolute top-3 left-3 bg-tosunga-black/90 backdrop-blur-sm text-tosunga-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                <span>{item.category}</span>
+                <span>•</span>
+                <MapPin size={12} className="text-tosunga-green" />
+                <span>{item.city}</span>
+              </span>
+              {item.isVerified && (
+                <span className="absolute top-3 right-3 bg-tosunga-green text-tosunga-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
+                  <ShieldCheck size={14} /> Vérifié
                 </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Grille des résultats : Pleine largeur sur mobile avec petit espace en dessous (gap-3) */}
-        {filteredCampaigns.length === 0 ? (
-          <div className="text-center py-20 mx-4 sm:mx-0 bg-tosunga-white rounded-3xl border border-neutral-200">
-            <p className="text-neutral-500 font-medium">Aucune cagnotte ne correspond à votre recherche.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
-            {filteredCampaigns.map((item) => {
-              const progress = Math.min(Math.round((item.currentAmount / item.targetAmount) * 100), 100);
-              return (
-                                <div
-                  key={item.id}
-                  className="bg-tosunga-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Image pleine largeur mobile, nette et lumineuse (sans filtre sombre) */}
-                    <div className="relative w-full h-64 sm:h-56 bg-neutral-200">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover object-center brightness-105"
-                      />
-                      <span className="absolute top-3 left-3 bg-tosunga-black/90 backdrop-blur-sm text-tosunga-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                        <span>{item.category}</span>
-                        <span>•</span>
-                        <MapPin size={12} className="text-tosunga-green" />
-                        <span>{item.city}</span>
-                      </span>
-                      {item.isVerified && (
-                        <span className="absolute top-3 right-3 bg-tosunga-green text-tosunga-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
-                          <ShieldCheck size={14} /> Vérifié
-                        </span>
-                      )}
-                    </div>
+              )}
+            </div>
 
                     <div className="p-4 sm:p-6">
                       <h3 className="font-bold text-base sm:text-lg text-tosunga-black line-clamp-2 mb-3 sm:mb-4">
@@ -366,13 +416,14 @@ export default function CampaignsPage() {
                   </div>
 
                   <div className="p-4 sm:p-6 pt-0">
-                    <Link
-                      to={`/cagnottes/${item.id}`}
-                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
-                    >
-                      <Heart size={18} /> Soutenir cette cause
-                    </Link>
-                  </div>
+  <Link
+    to={`/cagnottes/${item.id}`}
+    state={{ campaign: item }}
+    className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
+  >
+    <Heart size={18} /> Soutenir cette cause
+  </Link>
+</div>
                 </div>
               );
             })}
