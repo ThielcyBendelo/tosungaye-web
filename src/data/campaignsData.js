@@ -3,7 +3,7 @@ import { getCampaignImage } from "../utils/campaignImageLoader";
 
 const RAW_CAMPAIGNS = [
   {
-    id: "1",
+    id: "14",
     title: "Soutien médical d'urgence pour l'hôpital général de Kinshasa",
     category: "Santé",
     city: "Kinshasa",
@@ -15,7 +15,7 @@ const RAW_CAMPAIGNS = [
     description: "Acquisition de matériel de réanimation et médicaments essentiels pour les soins intensifs pédiatriques à Kinshasa."
   },
   {
-    id: "2",
+    id: "26",
     title: "Fournitures scolaires et réhabilitation d'une école à Goma",
     category: "Éducation",
     city: "Goma",
@@ -27,7 +27,7 @@ const RAW_CAMPAIGNS = [
     description: "Permettre à 350 enfants déplacés de reprendre les cours dans de bonnes conditions avec des bancs neufs et des cahiers."
   },
   {
-    id: "3",
+    id: "16",
     title: "Aide alimentaire d'urgence pour les familles sinistrées",
     category: "Urgence",
     city: "Lubumbashi",

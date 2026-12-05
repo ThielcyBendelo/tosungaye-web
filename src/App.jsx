@@ -3,7 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import MobileBottomNav from "./components/MobileBottomNav";
-
+import BlogPage from "./pages/BlogPage";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 import PrivateRoute from "./components/PrivateRoute";
 
@@ -179,6 +179,7 @@ const AppContent = () => {
               <Route path="/cagnottes" element={<CampaignsPage />} />
               <Route path="/cagnottes/:id" element={<CampaignDetailPage />} />
               <Route path="/demander-aide" element={<RequestHelpPage />} />
+              <Route path="/blog" element={<BlogPage />} />
 
               {/* Crédibilité, Transparence & Informations */}
               <Route path="/comment-ca-marche" element={<HowItWorksPage />} />

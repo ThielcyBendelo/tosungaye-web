@@ -202,8 +202,8 @@ export default function Services() {
         </div>
       </div>
 
-      {/* 3. GRILLE DES 8 SERVICES AVEC RIPPLEGRID BLANC & PLEIN ÉCRAN MOBILE */}
-      <section className="relative bg-white overflow-hidden py-8 sm:py-16">
+            {/* 3. GRILLE DES 8 SERVICES AVEC RIPPLEGRID BLANC & PLEIN ÉCRAN COMPACT MOBILE */}
+      <section className="relative bg-white overflow-hidden py-6 sm:py-14">
         {/* Arrière-plan RippleGrid Blanc */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -221,23 +221,23 @@ export default function Services() {
           }}
         />
 
-        {/* Conteneur principal : Plein écran bord à bord sur Mobile (-mx-4), grille pro sur Desktop */}
+        {/* Conteneur principal : Plein écran bord à bord et collé sur Mobile (-mx-4), grille compacte sur Desktop */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="-mx-4 sm:mx-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 sm:gap-6">
+          <div className="-mx-4 sm:mx-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 sm:gap-5 divide-y-4 divide-neutral-200 sm:divide-y-0 border-y sm:border-y-0 border-neutral-200">
             {filteredServices.map((service, index) => {
               const Icon = service.icon;
               return (
                 <motion.article
                   key={service.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
                   viewport={{ once: true, amount: 0.1 }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  className="group bg-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200/90 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between mb-6 sm:mb-0"
+                  transition={{ duration: 0.35, delay: index * 0.04 }}
+                  className="group bg-white rounded-none sm:rounded-2xl sm:border sm:border-neutral-200/90 overflow-hidden sm:shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between m-0"
                 >
                   <div>
-                    {/* Image : Grande hauteur immersive sur mobile (h-64), équilibrée sur desktop (sm:h-48) */}
-                    <div className="relative h-64 sm:h-48 overflow-hidden bg-neutral-900">
+                    {/* Image compacte sur mobile (h-44) et desktop (sm:h-40) */}
+                    <div className="relative h-44 sm:h-40 overflow-hidden bg-neutral-900">
                       <img
                         src={service.image}
                         alt={service.title}
@@ -245,52 +245,52 @@ export default function Services() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
 
-                      {/* Badge Pôle */}
-                      <span className="absolute top-3.5 left-3.5 bg-tosunga-black/85 backdrop-blur-md text-tosunga-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10">
+                      {/* Badge Pôle compact */}
+                      <span className="absolute top-2.5 left-2.5 bg-tosunga-black/85 backdrop-blur-md text-tosunga-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-white/10">
                         {service.pole}
                       </span>
 
-                      {/* Icône du service en bas à droite de l'image */}
-                      <div className="absolute bottom-3.5 right-3.5 p-2.5 rounded-2xl bg-tosunga-green text-white shadow-lg">
-                        <Icon size={20} />
+                      {/* Icône du service compacte */}
+                      <div className="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-tosunga-green text-white shadow-md">
+                        <Icon size={16} />
                       </div>
                     </div>
 
-                    {/* Corps de la carte */}
-                    <div className="p-5 sm:p-5">
-                      <h2 className="font-serif text-xl sm:text-lg font-bold text-tosunga-black leading-snug group-hover:text-tosunga-green transition-colors">
+                    {/* Corps de la carte compacté */}
+                    <div className="p-3.5 sm:p-4">
+                      <h2 className="font-serif text-[15px] sm:text-base font-bold text-tosunga-black leading-snug group-hover:text-tosunga-green transition-colors">
                         {service.title}
                       </h2>
-                      <p className="text-xs font-semibold text-tosunga-green mt-1 mb-3">
+                      <p className="text-[11px] font-semibold text-tosunga-green mt-0.5 mb-2">
                         {service.subtitle}
                       </p>
-                      <p className="text-neutral-600 text-sm sm:text-xs leading-relaxed mb-4">
+                      <p className="text-neutral-600 text-xs leading-relaxed mb-3 line-clamp-2">
                         {service.description}
                       </p>
 
-                      {/* Points clés du service */}
-                      <ul className="space-y-1.5 border-t border-neutral-100 pt-3">
+                      {/* Points clés du service compacts */}
+                      <ul className="space-y-1 border-t border-neutral-100 pt-2.5">
                         {service.highlights.map((point, idx) => (
                           <li
                             key={idx}
-                            className="flex items-center gap-2 text-xs font-medium text-neutral-700"
+                            className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-700"
                           >
-                            <CheckCircle2 size={14} className="text-tosunga-green shrink-0" />
-                            <span>{point}</span>
+                            <CheckCircle2 size={12} className="text-tosunga-green shrink-0" />
+                            <span className="truncate">{point}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                   </div>
 
-                  {/* Pied de carte : Bouton d'action */}
-                  <div className="px-5 pb-6 sm:px-5 sm:pb-5 pt-2">
+                  {/* Pied de carte compact : Bouton d'action */}
+                  <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1">
                     <Link
                       to={service.ctaLink}
-                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-3 sm:py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors text-xs sm:text-xs"
+                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors text-xs"
                     >
                       <span>{service.ctaText}</span>
-                      <ArrowRight size={15} />
+                      <ArrowRight size={13} />
                     </Link>
                   </div>
                 </motion.article>
@@ -300,7 +300,8 @@ export default function Services() {
         </div>
       </section>
 
-      {/* 4. BANDEAU FINAL D'APPEL À L'ACTION */}
+
+      {/* 4. BANDEAU FINAL D'APPEL À L'ACTION
       <section className="bg-tosunga-black text-tosunga-white py-12 sm:py-16 border-t border-neutral-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
           <h2 className="font-serif text-2xl sm:text-4xl font-bold">
@@ -326,7 +327,7 @@ export default function Services() {
             </Link>
           </div>
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }

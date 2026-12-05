@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import RequestHelpModal from "./RequestHelpModal";
 import {
   HeartHandshake,
   Search,
@@ -68,6 +69,16 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isAboutDesktopOpen, setIsAboutDesktopOpen] = useState(false);
   const [isAboutMobileOpen, setIsAboutMobileOpen] = useState(false);
+
+  const [isRequestHelpModalOpen, setIsRequestHelpModalOpen] = useState(false);
+
+// Fonction qui ferme le menu mobile (si ouvert) puis ouvre la modale
+const handleOpenRequestHelp = () => {
+  // Si vous avez un état pour le menu mobile, par exemple setIsMobileMenuOpen(false) :
+  // setIsMobileMenuOpen(false);
+  setIsRequestHelpModalOpen(true);
+};
+
 
 
   const searchInputRef = useRef(null);
@@ -160,6 +171,7 @@ export default function Navbar() {
 
   const aboutSubItems = [
     { href: "/a-propos", label: "À propos de nous" },
+    { href: "/blog", label: "Blog & Impacts" },
     { href: "/faq", label: "FAQ" },
     { href: "/clients-satisfaits", label: "Clients satisfaits" },
     { href: "/comment-ca-marche", label: "Comment ça fonctionne" },
@@ -286,11 +298,11 @@ export default function Navbar() {
               {/* Bouton Demander de l'aide */}
               <button
                 type="button"
-                onClick={() => handleNavigate("/demander-aide")}
+                onClick={() => handleNavigate("/login")}
                 className="hidden sm:flex items-center gap-1.5 bg-tosunga-black hover:bg-neutral-800 text-tosunga-white font-bold text-xs xl:text-sm px-3.5 py-2.5 rounded-xl whitespace-nowrap transition-all shadow-sm cursor-pointer"
               >
                 <PlusCircle size={16} className="text-tosunga-green shrink-0" />
-                <span>Demander de l'aide</span>
+                <span>Se connecter</span>
               </button>
 
               {/* Bouton Menu Mobile */}
@@ -424,20 +436,21 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* Pied du menu plein écran : Bouton d'action rapide */}
-            <div className="pt-4 border-t border-neutral-200 space-y-3">
-              <button
-                type="button"
-                onClick={() => handleNavigate("/demander-aide")}
-                className="w-full flex items-center justify-center gap-2 bg-tosunga-black hover:bg-tosunga-green text-white font-extrabold py-4 rounded-2xl shadow-lg transition-colors cursor-pointer"
-              >
-                <PlusCircle size={20} className="text-tosunga-green" />
-                <span>Lancer un appel à l'aide</span>
-              </button>
-              <p className="text-center text-[11px] text-neutral-500">
-                Plateforme solidaire enregistrée en RDC • Mobile Money & Visa
-              </p>
-            </div>
+           {/* Pied du menu plein écran : Bouton d'action rapide */}
+<div className="pt-4 border-t border-neutral-200 space-y-3">
+  
+  <button
+    type="button"
+    onClick={handleOpenRequestHelp}
+    className="w-full flex items-center justify-center gap-2 bg-tosunga-black hover:bg-tosunga-green text-white font-extrabold py-4 rounded-2xl shadow-lg transition-colors cursor-pointer group"
+  >
+    <PlusCircle size={20} className="text-tosunga-green group-hover:text-white transition-colors" />
+    <span>Lancer un appel à l'aide</span>
+  </button>
+  <p className="text-center text-[11px] text-neutral-500">
+    Plateforme solidaire enregistrée en RDC • Mobile Money & Visa
+  </p>
+</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -612,13 +625,23 @@ export default function Navbar() {
                   );
                 })}
               </div>
-            )}
-          </div>
-        )}
-      </div>
-    </motion.div>
+                     )}
+        </div>
+      )}
+    </div>
+  </motion.div>
+)}
+</AnimatePresence>
+
+{/* Modale plein écran : Lancer un appel à l'aide */}
+<AnimatePresence>
+  {isRequestHelpModalOpen && (
+    <RequestHelpModal
+      isOpen={isRequestHelpModalOpen}
+      onClose={() => setIsRequestHelpModalOpen(false)}
+    />
   )}
 </AnimatePresence>
-   </>
+</>
   );
 }

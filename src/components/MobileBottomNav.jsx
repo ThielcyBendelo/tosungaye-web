@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import {
   Home,
   Briefcase,
@@ -8,11 +9,13 @@ import {
   LogIn,
 } from "lucide-react";
 import PartnerModal from "./PartnerModal";
+import RequestHelpModal from "./RequestHelpModal";
 
 export default function MobileBottomNav() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
+  const [isRequestHelpModalOpen, setIsRequestHelpModalOpen] = useState(false);
 
   const handleNavigate = (path) => {
     navigate(path);
@@ -53,10 +56,10 @@ export default function MobileBottomNav() {
             <span>Services</span>
           </button>
 
-          {/* 3. Bouton central surélevé : Demander de l'aide / Publier */}
+          {/* 3. Bouton central surélevé : Ouvre la modale plein écran */}
           <button
             type="button"
-            onClick={() => handleNavigate("/demander-aide")}
+            onClick={() => setIsRequestHelpModalOpen(true)}
             className="flex flex-col items-center justify-center -mt-6 cursor-pointer group"
           >
             <div className="bg-tosunga-green group-active:scale-95 transition-transform text-tosunga-white p-3.5 rounded-full shadow-lg border-4 border-tosunga-white">
@@ -97,10 +100,21 @@ export default function MobileBottomNav() {
         </div>
       </nav>
 
+      {/* Modale Devenir Partenaire */}
       <PartnerModal
         isOpen={isPartnerModalOpen}
         onClose={() => setIsPartnerModalOpen(false)}
       />
+
+      {/* Modale Plein Écran Demander de l'aide (avec animation de fermeture fluide) */}
+      <AnimatePresence>
+        {isRequestHelpModalOpen && (
+          <RequestHelpModal
+            isOpen={isRequestHelpModalOpen}
+            onClose={() => setIsRequestHelpModalOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

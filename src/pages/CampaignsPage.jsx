@@ -5,13 +5,13 @@ import { Search, ShieldCheck, Heart, Filter, MapPin, X } from "lucide-react";
 import { CAMPAIGNS_DATA } from "../data/campaignsData";
 import CampaignCard from "../components/CampaignCard";
 import { getCampaignImage } from "../utils/campaignImageLoader";
-
+import FAQSection from "../components/FAQSection";
 import santeImg from "../assets/sante.jpeg";
 
 const ALL_CAMPAIGNS = [
   // ================= CATÉGORIE : SANTÉ (5 cagnottes) =================
   {
-    id: "1",
+    id: "17",
     title: "Intervention chirurgicale urgente pour maman Béatrice à Kinshasa",
     category: "Santé",
     city: "Kinshasa",
@@ -22,7 +22,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "2",
+    id: "18",
     title: "Achat d'un fauteuil roulant motorisé pour Patrick à Matadi",
     category: "Santé",
     city: "Matadi",
@@ -33,7 +33,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "3",
+    id: "19",
     title: "Traitement pédiatrique et soins intensifs pour le petit Samuel à Goma",
     category: "Santé",
     city: "Goma",
@@ -44,7 +44,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "4",
+    id: "20",
     title: "Campagne de dépistage et médicaments gratuits pour les aînés à Bukavu",
     category: "Santé",
     city: "Bukavu",
@@ -55,7 +55,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "5",
+    id: "21",
     title: "Financement d'une dialyse d'urgence pour papa Jean-Claude à Lubumbashi",
     category: "Santé",
     city: "Lubumbashi",
@@ -68,7 +68,7 @@ const ALL_CAMPAIGNS = [
 
   // ================= CATÉGORIE : ÉDUCATION (5 cagnottes) =================
   {
-    id: "6",
+    id: "22",
     title: "Frais académiques et fournitures pour 15 orphelins à Lubumbashi",
     category: "Éducation",
     city: "Lubumbashi",
@@ -79,7 +79,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "7",
+    id: "23",
     title: "Équipement en bancs et tableaux pour l'école primaire de Masina",
     category: "Éducation",
     city: "Kinshasa",
@@ -90,7 +90,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "8",
+    id: "24",
     title: "Bourse d'études en informatique pour 5 jeunes filles à Kisangani",
     category: "Éducation",
     city: "Kisangani",
@@ -101,7 +101,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "9",
+    id: "25",
     title: "Distribution de 200 kits scolaires complets aux enfants déplacés à Beni",
     category: "Éducation",
     city: "Beni",
@@ -112,7 +112,7 @@ const ALL_CAMPAIGNS = [
     isVerified: true,
   },
   {
-    id: "10",
+    id: "26",
     title: "Réhabilitation de la bibliothèque communautaire de Mbuji-Mayi",
     category: "Éducation",
     city: "Mbuji-Mayi",
@@ -125,7 +125,7 @@ const ALL_CAMPAIGNS = [
 
   // ================= CATÉGORIE : URGENCE (5 cagnottes) =================
   {
-    id: "11",
+    id: "27",
     title: "Reconstruction du toit d'une famille sinistrée après les pluies à Goma",
     category: "Urgence",
     city: "Goma",
@@ -430,6 +430,7 @@ const getCategoryCount = (cat) => {
           </div>
         )}
       </div>
+      <FAQSection />
     </div>
   );
 }
