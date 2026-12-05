@@ -252,16 +252,16 @@ export default function BlogPage() {
         </div>
       </section>
 
-            {/* 2. FIL D'ACTUALITÉ : CARTES COLLÉES SANS AUCUN ESPACE SUR MOBILE */}
+                {/* 2. FIL D'ACTUALITÉ : ULTRA-COMPACT & COLLÉ COMME UNE APP MOBILE */}
       <main className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 pt-0 sm:pt-8">
         {filteredPosts.length === 0 ? (
-          <div className="bg-tosunga-white p-8 text-center">
+          <div className="bg-tosunga-white p-6 text-center">
             <p className="text-neutral-600 text-xs sm:text-sm font-medium">
               Aucun article ne correspond à votre recherche.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 sm:gap-6 divide-y-4 divide-neutral-200 sm:divide-y-0">
+          <div className="flex flex-col md:grid md:grid-cols-2 lg:grid-cols-3 gap-0 md:gap-5 divide-y divide-neutral-200 md:divide-y-0 border-y md:border-y-0 border-neutral-200 bg-tosunga-white md:bg-transparent">
             {filteredPosts.map((post) => (
               <motion.article
                 key={post.id}
@@ -269,111 +269,109 @@ export default function BlogPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 onClick={() => setActivePost(post)}
-                className="bg-tosunga-white w-full rounded-none sm:rounded-2xl sm:border sm:border-neutral-200/90 sm:shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer group"
+                className="bg-tosunga-white w-full rounded-none sm:rounded-2xl md:border md:border-neutral-200/90 md:shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer group m-0"
               >
                 {/* IMAGE COMPACTE EN HAUT */}
-                <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-neutral-200">
+                <div className="relative h-36 sm:h-44 w-full overflow-hidden bg-neutral-200">
                   <img
                     src={post.image}
                     alt={post.title}
                     className="w-full h-full object-cover brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <span className="bg-tosunga-black/85 backdrop-blur-md text-tosunga-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                  <div className="absolute top-2 left-2 flex items-center gap-1">
+                    <span className="bg-tosunga-black/85 backdrop-blur-md text-tosunga-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full">
                       {post.category}
                     </span>
-                    <span className="bg-tosunga-white/95 backdrop-blur-md text-tosunga-black text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-                      <MapPin size={10} className="text-tosunga-green" />
+                    <span className="bg-tosunga-white/95 backdrop-blur-md text-tosunga-black text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-xs">
+                      <MapPin size={9} className="text-tosunga-green" />
                       {post.city}
                     </span>
                   </div>
                 </div>
 
-                {/* DÉTAILS COMPACTS EN BAS */}
-                <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-3.5">
-                  <div className="space-y-1.5">
+                {/* DÉTAILS ULTRA-COMPACTS EN BAS */}
+                <div className="px-3 py-2.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2 sm:space-y-3">
+                  <div className="space-y-1">
                     {/* Date & temps de lecture */}
-                    <div className="flex items-center gap-2 text-[10px] sm:text-xs text-neutral-500 font-medium">
+                    <div className="flex items-center gap-1.5 text-[10px] text-neutral-500 font-medium">
                       <span className="flex items-center gap-1">
-                        <Calendar size={11} className="text-tosunga-green" />
+                        <Calendar size={10} className="text-tosunga-green" />
                         {post.date}
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
-                        <Clock size={11} />
+                        <Clock size={10} />
                         {post.readTime}
                       </span>
                     </div>
 
-                    {/* Titre compact */}
-                    <h2 className="font-serif text-[15px] sm:text-lg font-bold text-tosunga-black group-hover:text-tosunga-green transition-colors leading-snug">
+                    {/* Titre fin et lisible */}
+                    <h2 className="font-serif text-[13.5px] sm:text-base font-bold text-tosunga-black group-hover:text-tosunga-green transition-colors leading-snug line-clamp-2">
                       {post.title}
                     </h2>
 
-                    {/* Extrait réduit */}
-                    <p className="text-neutral-600 text-xs leading-relaxed line-clamp-2">
+                    {/* Extrait compact */}
+                    <p className="text-neutral-600 text-[11px] sm:text-xs leading-snug line-clamp-2">
                       {post.excerpt}
                     </p>
                   </div>
 
-                  {/* PIED DE CARTE : RÉSEAUX SOCIAUX + LIRE */}
-                  <div className="pt-2.5 border-t border-neutral-100 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wide flex items-center gap-1">
-                        <Share2 size={11} className="text-tosunga-green" />
-                        Partager :
+                  {/* PIED DE CARTE MINIATURISÉ : RÉSEAUX SOCIAUX + LIRE */}
+                  <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                    {/* Boutons Réseaux Sociaux compacts */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[9px] font-bold text-neutral-400 uppercase mr-0.5 flex items-center gap-0.5">
+                        <Share2 size={10} className="text-tosunga-green" />
                       </span>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          title="Publier sur WhatsApp"
-                          onClick={(e) => handleSocialShare("whatsapp", post, e)}
-                          className="w-7 h-7 rounded-full bg-green-50 hover:bg-green-600 text-green-600 hover:text-white flex items-center justify-center transition-colors"
-                        >
-                          <MessageCircle size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          title="Publier sur Facebook"
-                          onClick={(e) => handleSocialShare("facebook", post, e)}
-                          className="w-7 h-7 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white flex items-center justify-center text-[11px] font-extrabold transition-colors"
-                        >
-                          f
-                        </button>
-                        <button
-                          type="button"
-                          title="Publier sur X (Twitter)"
-                          onClick={(e) => handleSocialShare("twitter", post, e)}
-                          className="w-7 h-7 rounded-full bg-neutral-100 hover:bg-black text-neutral-800 hover:text-white flex items-center justify-center text-[11px] font-extrabold transition-colors"
-                        >
-                          𝕏
-                        </button>
-                        <button
-                          type="button"
-                          title="Publier sur LinkedIn"
-                          onClick={(e) => handleSocialShare("linkedin", post, e)}
-                          className="w-7 h-7 rounded-full bg-sky-50 hover:bg-sky-700 text-sky-700 hover:text-white flex items-center justify-center text-[11px] font-extrabold transition-colors"
-                        >
-                          in
-                        </button>
-                        <button
-                          type="button"
-                          title="Copier le lien"
-                          onClick={(e) => handleSocialShare("copy", post, e)}
-                          className="w-7 h-7 rounded-full bg-neutral-100 hover:bg-tosunga-green text-neutral-700 hover:text-white flex items-center justify-center transition-colors"
-                        >
-                          {copiedId === post.id ? <Check size={12} /> : <Link2 size={12} />}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        title="Publier sur WhatsApp"
+                        onClick={(e) => handleSocialShare("whatsapp", post, e)}
+                        className="w-6 h-6 rounded-full bg-green-50 hover:bg-green-600 text-green-600 hover:text-white flex items-center justify-center transition-colors"
+                      >
+                        <MessageCircle size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        title="Publier sur Facebook"
+                        onClick={(e) => handleSocialShare("facebook", post, e)}
+                        className="w-6 h-6 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white flex items-center justify-center text-[10px] font-extrabold transition-colors"
+                      >
+                        f
+                      </button>
+                      <button
+                        type="button"
+                        title="Publier sur X (Twitter)"
+                        onClick={(e) => handleSocialShare("twitter", post, e)}
+                        className="w-6 h-6 rounded-full bg-neutral-100 hover:bg-black text-neutral-800 hover:text-white flex items-center justify-center text-[10px] font-extrabold transition-colors"
+                      >
+                        𝕏
+                      </button>
+                      <button
+                        type="button"
+                        title="Publier sur LinkedIn"
+                        onClick={(e) => handleSocialShare("linkedin", post, e)}
+                        className="w-6 h-6 rounded-full bg-sky-50 hover:bg-sky-700 text-sky-700 hover:text-white flex items-center justify-center text-[10px] font-extrabold transition-colors"
+                      >
+                        in
+                      </button>
+                      <button
+                        type="button"
+                        title="Copier le lien"
+                        onClick={(e) => handleSocialShare("copy", post, e)}
+                        className="w-6 h-6 rounded-full bg-neutral-100 hover:bg-tosunga-green text-neutral-700 hover:text-white flex items-center justify-center transition-colors"
+                      >
+                        {copiedId === post.id ? <Check size={10} /> : <Link2 size={10} />}
+                      </button>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-medium text-neutral-400">
-                        Par {post.author}
+                    {/* Auteur + Lien Lire sur une seule ligne */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="hidden xs:inline text-[9px] text-neutral-400 truncate max-w-[85px]">
+                        {post.author}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-tosunga-black group-hover:text-tosunga-green transition-colors">
-                        Lire la suite <ArrowUpRight size={13} />
+                      <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-tosunga-green group-hover:underline">
+                        Lire <ArrowUpRight size={12} />
                       </span>
                     </div>
                   </div>

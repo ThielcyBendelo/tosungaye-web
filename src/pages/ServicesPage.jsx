@@ -145,34 +145,37 @@ export default function Services() {
   return (
     <div className="min-h-screen bg-white text-tosunga-black">
       {/* 1. EN-TÊTE HERO DE LA PAGE SERVICES (Compact & Impactant) */}
-      <section className="relative bg-tosunga-black text-tosunga-white overflow-hidden border-b border-neutral-800 py-12 sm:py-16">
+            {/* EN-TÊTE COMPACT PAGE SERVICES (Mobile App Native + Desktop Pro) */}
+      <section className="relative bg-tosunga-black text-tosunga-white overflow-hidden border-b border-neutral-800 py-6 sm:py-12">
         <div className="absolute inset-0 bg-tosunga-grid pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(5,150,105,0.18),transparent_60%)] pointer-events-none" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
+        <div className="relative z-10 max-w-3xl mx-auto px-3.5 sm:px-6 lg:px-8 text-left sm:text-center">
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 bg-neutral-900/90 border border-tosunga-green/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-tosunga-green uppercase tracking-wider mb-4"
+            transition={{ duration: 0.35 }}
+            className="inline-flex items-center gap-1.5 bg-neutral-900/90 border border-tosunga-green/30 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold text-tosunga-green uppercase tracking-wider mb-2.5 sm:mb-4"
           >
-            <ShieldCheck size={15} /> Écosystème Solidaire & Technologique • RDC
+            <ShieldCheck size={13} className="sm:w-[15px] sm:h-[15px]" />
+            <span>Écosystème Solidaire & Tech • RDC</span>
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="font-serif text-3xl sm:text-5xl font-bold leading-tight"
+            transition={{ duration: 0.4, delay: 0.08 }}
+            className="font-serif text-xl sm:text-3xl lg:text-4xl font-bold leading-snug sm:leading-tight"
           >
             Des solutions concrètes pour{" "}
             <span className="text-tosunga-green">transformer des vies.</span>
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-neutral-300 text-sm sm:text-lg mt-4 leading-relaxed"
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="text-neutral-300 text-xs sm:text-sm mt-2 sm:mt-3 leading-relaxed"
           >
             De l'urgence médicale au financement des startups et à l'autonomisation des femmes,{" "}
             <strong className="text-white">Tosunga Ye</strong> déploie 8 piliers d'action audités sur l'ensemble du territoire congolais.

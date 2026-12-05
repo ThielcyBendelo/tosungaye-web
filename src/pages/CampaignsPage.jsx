@@ -356,74 +356,81 @@ const getCategoryCount = (cat) => {
   </div>
 </div>
 
-{/* Grille des résultats : Pleine largeur sur mobile avec petit espace en dessous (gap-3) */}
-{filteredCampaigns.length === 0 ? (
-  <div className="text-center py-20 mx-4 sm:mx-0 bg-tosunga-white rounded-3xl border border-neutral-200">
-    <p className="text-neutral-500 font-medium">Aucune cagnotte ne correspond à votre recherche.</p>
-  </div>
-) : (
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
-    {filteredCampaigns.map((item) => {
-      const progress = Math.min(Math.round((item.currentAmount / item.targetAmount) * 100), 100);
-      return (
-        <div
-          key={item.id}
-          className="bg-tosunga-white rounded-none sm:rounded-3xl border-y sm:border border-neutral-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-        >
-          <div>
-            {/* Image pleine largeur mobile, nette et lumineuse (sans filtre sombre) */}
-            <div className="relative w-full h-64 sm:h-56 bg-neutral-200">
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                loading="lazy"
-                className="w-full h-full object-cover object-center brightness-105"
-              />
-              <span className="absolute top-3 left-3 bg-tosunga-black/90 backdrop-blur-sm text-tosunga-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                <span>{item.category}</span>
-                <span>•</span>
-                <MapPin size={12} className="text-tosunga-green" />
-                <span>{item.city}</span>
-              </span>
-              {item.isVerified && (
-                <span className="absolute top-3 right-3 bg-tosunga-green text-tosunga-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
-                  <ShieldCheck size={14} /> Vérifié
-                </span>
-              )}
-            </div>
+        {/* Grille des résultats : Collées sans espace en plein écran sur mobile */}
+        {filteredCampaigns.length === 0 ? (
+          <div className="text-center py-12 mx-3.5 sm:mx-0 bg-tosunga-white rounded-2xl border border-neutral-200">
+            <p className="text-neutral-500 text-xs sm:text-sm font-medium">
+              Aucune cagnotte ne correspond à votre recherche.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 md:gap-6 divide-y-4 divide-neutral-200 md:divide-y-0 border-y md:border-y-0 border-neutral-200">
+            {filteredCampaigns.map((item) => {
+              const progress = Math.min(
+                Math.round((item.currentAmount / item.targetAmount) * 100),
+                100
+              );
+              return (
+                <div
+                  key={item.id}
+                  className="bg-tosunga-white rounded-none sm:rounded-2xl sm:border sm:border-neutral-200 overflow-hidden sm:shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between m-0"
+                >
+                  <div>
+                    {/* Image pleine largeur mobile, compacte et lumineuse */}
+                    <div className="relative w-full h-44 sm:h-48 bg-neutral-200">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-center brightness-105"
+                      />
+                      <span className="absolute top-2.5 left-2.5 bg-tosunga-black/90 backdrop-blur-sm text-tosunga-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-full flex items-center gap-1">
+                        <span>{item.category}</span>
+                        <span>•</span>
+                        <MapPin size={11} className="text-tosunga-green" />
+                        <span>{item.city}</span>
+                      </span>
+                      {item.isVerified && (
+                        <span className="absolute top-2.5 right-2.5 bg-tosunga-green text-tosunga-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:py-1 rounded-full flex items-center gap-1 shadow">
+                          <ShieldCheck size={12} /> Vérifié
+                        </span>
+                      )}
+                    </div>
 
-                    <div className="p-4 sm:p-6">
-                      <h3 className="font-bold text-base sm:text-lg text-tosunga-black line-clamp-2 mb-3 sm:mb-4">
+                    {/* Détails compacts */}
+                    <div className="p-3.5 sm:p-5">
+                      <h3 className="font-bold text-sm sm:text-base text-tosunga-black line-clamp-2 leading-snug mb-2.5 sm:mb-3">
                         {item.title}
                       </h3>
 
-                      <div className="w-full bg-neutral-200 rounded-full h-2.5 mb-2 overflow-hidden">
+                      <div className="w-full bg-neutral-200 rounded-full h-1.5 sm:h-2 mb-2 overflow-hidden">
                         <div
                           style={{ width: `${progress}%` }}
-                          className="bg-tosunga-green h-2.5 rounded-full transition-all duration-500"
+                          className="bg-tosunga-green h-full rounded-full transition-all duration-500"
                         />
                       </div>
 
-                      <div className="flex justify-between items-center text-xs sm:text-sm">
+                      <div className="flex justify-between items-center text-xs">
                         <span className="font-extrabold text-tosunga-black">
                           {item.currentAmount.toLocaleString()} {item.currency}
                         </span>
-                        <span className="text-neutral-500 font-medium">
+                        <span className="text-[11px] text-neutral-500 font-medium">
                           {progress}% sur {item.targetAmount.toLocaleString()} {item.currency}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-4 sm:p-6 pt-0">
-  <Link
-    to={`/cagnottes/${item.id}`}
-    state={{ campaign: item }}
-    className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
-  >
-    <Heart size={18} /> Soutenir cette cause
-  </Link>
-</div>
+                  {/* Bouton d'action compact */}
+                  <div className="px-3.5 pb-3.5 sm:px-5 sm:pb-5 pt-0">
+                    <Link
+                      to={`/cagnottes/${item.id}`}
+                      state={{ campaign: item }}
+                      className="w-full bg-tosunga-black hover:bg-tosunga-green text-tosunga-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
+                    >
+                      <Heart size={15} /> Soutenir cette cause
+                    </Link>
+                  </div>
                 </div>
               );
             })}
