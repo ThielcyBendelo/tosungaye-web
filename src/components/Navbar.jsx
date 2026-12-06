@@ -2,9 +2,13 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import RequestHelpModal from "./RequestHelpModal";
+import { PrivacyModal, SecurityModal } from "./LegalModals";
 import {
   HeartHandshake,
   Search,
+  Handshake,
+  Lock,
+  FileText,
   X,
   PlusCircle,
   Menu,
@@ -16,7 +20,9 @@ import {
   HelpCircle,
   Home,
   ChevronDown,
+  Newspaper,
 } from "lucide-react";
+
 
 const SEARCHABLE_CAUSES = [
   {
@@ -71,6 +77,18 @@ export default function Navbar() {
   const [isAboutMobileOpen, setIsAboutMobileOpen] = useState(false);
 
   const [isRequestHelpModalOpen, setIsRequestHelpModalOpen] = useState(false);
+  const isAboutActive = location.pathname === "/a-propos";
+
+    const [isScrolled, setIsScrolled] = useState(false);
+  const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
 
 // Fonction qui ferme le menu mobile (si ouvert) puis ouvre la modale
 const handleOpenRequestHelp = () => {
@@ -79,7 +97,14 @@ const handleOpenRequestHelp = () => {
   setIsRequestHelpModalOpen(true);
 };
 
-
+  const handleOpenMobileLegalModal = (modalId) => {
+    setIsMobileMenuOpen(false);
+    if (modalId === "security") {
+      setIsSecurityModalOpen(true);
+    } else if (modalId === "privacy") {
+      setIsPrivacyModalOpen(true);
+    }
+  };
 
   const searchInputRef = useRef(null);
   const aboutDropdownRef = useRef(null);
@@ -161,52 +186,66 @@ const handleOpenRequestHelp = () => {
     }
   };
 
-  const navItems = [
-    { href: "/", label: "Accueil", icon: Home },
-    { href: "/cagnottes", label: "Causes urgentes", icon: Heart },
-    { href: "/comment-ca-marche", label: "Comment ça marche", icon: HelpCircle },
-    { href: "/transparence", label: "Transparence", icon: ShieldCheck },
-    { href: "/a-propos", label: "Pourquoi nous", icon: Info },
-  ];
+const navItems = [
+  { href: "/", label: "Accueil", icon: Home },
+  { href: "/blog", label: "Blog & Impacts", icon: Newspaper },
+  { href: "/cagnottes", label: "Causes urgentes", icon: Heart },
+  { href: "/comment-ca-marche", label: "Comment ça marche", icon: HelpCircle },
+  { href: "/transparence", label: "Transparence", icon: ShieldCheck },
+  { href: "/a-propos", label: "Pourquoi nous", icon: Info },
+  { href: "/contact", label: "Espace partenaire & ONG", icon: Handshake },
+];
 
-  const aboutSubItems = [
-    { href: "/a-propos", label: "À propos de nous" },
-    { href: "/blog", label: "Blog & Impacts" },
-    { href: "/faq", label: "FAQ" },
-    { href: "/clients-satisfaits", label: "Clients satisfaits" },
-    { href: "/comment-ca-marche", label: "Comment ça fonctionne" },
-    { href: "/notre-mission", label: "Notre mission" },
-    { href: "/politique-confidentialite", label: "Politique de confidentialité" },
-    { href: "/contact", label: "Nous contacter" },
-  ];
+const aboutSubItems = [
+  { href: "/a-propos", label: "Pourquoi nous" },
+  { href: "/transparence", label: "Transparence & Audit" },
+];
 
-  const isAboutActive = aboutSubItems.some(
-    (sub) => location.pathname === sub.href
-  );
+// Sous-éléments réservés au menu mobile (ouvrent les modales plein écran)
+const mobileLegalSubItems = [
+  {
+    id: "security",
+    label: "Sécurité financière & Anti-fraude",
+    icon: Lock,
+  },
+  {
+    id: "privacy",
+    label: "Politique de confidentialité",
+    icon: FileText,
+  },
+];
+
 
   return (
     <>
-      <nav className="sticky top-0 left-0 right-0 z-40 bg-tosunga-white/95 backdrop-blur-md border-b border-neutral-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20 gap-4">
+         <nav
+        className={`sticky top-0 left-0 right-0 z-40 transition-all duration-200 border-b ${
+          isScrolled
+            ? "bg-tosunga-white/98 backdrop-blur-md border-neutral-200 shadow-md"
+            : "bg-tosunga-white/95 backdrop-blur-sm border-neutral-200/80 shadow-2xs"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-14 sm:h-16 gap-2">
+            {/* Logo compacté */}
             <div
               onClick={() => handleNavigate("/")}
-              className="flex items-center gap-3 cursor-pointer group shrink-0"
+              className="flex items-center gap-2 cursor-pointer group shrink-0"
             >
-              <div className="bg-tosunga-black text-tosunga-green p-2.5 rounded-2xl group-hover:bg-tosunga-green group-hover:text-tosunga-white transition-all duration-200 shadow-sm">
-                <HeartHandshake size={26} />
+              <div className="bg-tosunga-black text-tosunga-green p-1.5 sm:p-2 rounded-xl group-hover:bg-tosunga-green group-hover:text-tosunga-white transition-all duration-200">
+                <HeartHandshake size={19} className="sm:w-[21px] sm:h-[21px]" />
               </div>
-              <div className="flex flex-col">
-                <span className="text-2xl font-extrabold tracking-tight text-tosunga-black leading-none">
+              {/* <div className="flex flex-col">
+                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-tosunga-black leading-none">
                   Tosunga<span className="text-tosunga-green">Ye</span>
                 </span>
-                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mt-1">
+                <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mt-0.5">
                   Solidarité • RDC
                 </span>
-              </div>
+              </div> */}
             </div>
 
-                                    {/* Navigation Desktop sur une seule ligne */}
+           {/* Navigation Desktop sur une seule ligne */}
             <div className="hidden lg:flex items-center gap-1 whitespace-nowrap">
               {navItems
                 .filter((item) => item.href !== "/a-propos")
@@ -256,32 +295,28 @@ const handleOpenRequestHelp = () => {
                       transition={{ duration: 0.15 }}
                       className="absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-neutral-200 shadow-xl py-2 z-50"
                     >
-                      {aboutSubItems.map((sub) => {
-                        const subActive = location.pathname === sub.href;
-                        return (
-                          <button
-                            key={sub.href}
-                            type="button"
-                            onClick={() => handleAboutSubClick(sub.href)}
-                            className={`w-full text-left px-4 py-2.5 text-xs xl:text-sm font-bold transition-colors cursor-pointer flex items-center justify-between ${
-                              subActive
-                                ? "bg-tosunga-greenLight text-tosunga-green"
-                                : "text-neutral-700 hover:bg-neutral-50 hover:text-tosunga-black"
-                            }`}
-                          >
-                            <span>{sub.label}</span>
-                            {subActive && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-tosunga-green" />
-                            )}
-                          </button>
-                        );
-                      })}
+                                         {aboutSubItems.map((sub) => (
+                      <button
+                        key={sub.href}
+                        type="button"
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          if (sub.href === "/securite") setIsSecurityModalOpen(true);
+                          else if (sub.href === "/politique-confidentialite") setIsPrivacyModalOpen(true);
+                          else handleNavigate(sub.href);
+                        }}
+                        className="w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-100 hover:text-tosunga-black transition-colors cursor-pointer"
+                      >
+                        <span>{sub.label}</span>
+                        <ArrowRight size={15} className="text-neutral-400" />
+                      </button>
+                    ))}
+
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             </div>
-
             {/* Actions Droite : Recherche compacte + CTA */}
             <div className="flex items-center gap-2 shrink-0">
               {/* Bouton de recherche compact */}
@@ -294,7 +329,6 @@ const handleOpenRequestHelp = () => {
                 <Search size={15} className="text-tosunga-green shrink-0" />
                 <span className="hidden sm:inline">Rechercher</span>
               </button>
-
               {/* Bouton Demander de l'aide */}
               <button
                 type="button"
@@ -304,7 +338,6 @@ const handleOpenRequestHelp = () => {
                 <PlusCircle size={16} className="text-tosunga-green shrink-0" />
                 <span>Se connecter</span>
               </button>
-
               {/* Bouton Menu Mobile */}
               <button
                 type="button"
@@ -320,7 +353,7 @@ const handleOpenRequestHelp = () => {
       </nav>
 
 
-            {/* MENU MOBILE PLEIN ÉCRAN SUR FOND BLANC (Masque automatiquement la barre inférieure) */}
+           {/* MENU MOBILE PLEIN ÉCRAN SUR FOND BLANC (Masque automatiquement la barre inférieure) */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -329,13 +362,13 @@ const handleOpenRequestHelp = () => {
             exit={{ opacity: 0, y: "100%" }}
             transition={{ duration: 0.25, ease: "easeOut" }}
             style={{ backgroundColor: "#FFFFFF" }}
-            className="fixed inset-0 z-[90] h-[100dvh] lg:hidden bg-white text-tosunga-black flex flex-col justify-between p-6 overflow-y-auto"
+            className="fixed inset-0 z-[90] h-[100dvh] lg:hidden bg-white text-tosunga-black flex flex-col justify-between p-4 sm:p-6 overflow-y-auto"
           >
             {/* En-tête du menu plein écran */}
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-5">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="bg-tosunga-black text-tosunga-green p-2 rounded-xl">
-                  <HeartHandshake size={24} />
+                  <HeartHandshake size={22} />
                 </div>
                 <span className="text-xl font-extrabold tracking-tight text-tosunga-black">
                   Tosunga<span className="text-tosunga-green">Ye</span>
@@ -344,15 +377,15 @@ const handleOpenRequestHelp = () => {
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-2.5 rounded-xl bg-neutral-100 text-tosunga-black hover:bg-tosunga-black hover:text-white border border-neutral-200 cursor-pointer transition-colors"
+                className="p-2 rounded-xl bg-neutral-100 text-tosunga-black hover:bg-tosunga-black hover:text-white border border-neutral-200 cursor-pointer transition-colors"
                 aria-label="Fermer le menu"
               >
-                <X size={22} />
+                <X size={20} />
               </button>
             </div>
 
             {/* Liens principaux + Catégorie dépliable "À propos" */}
-            <div className="my-auto py-6 space-y-3">
+            <div className="my-auto py-4 space-y-2.5">
               {navItems
                 .filter((item) => item.href !== "/a-propos")
                 .map((item) => {
@@ -363,38 +396,40 @@ const handleOpenRequestHelp = () => {
                       key={item.href}
                       type="button"
                       onClick={() => handleNavigate(item.href)}
-                      className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl text-base font-bold transition-all cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold transition-all cursor-pointer ${
                         isActive
-                          ? "bg-tosunga-green text-white shadow-md"
+                          ? "bg-tosunga-green text-white shadow-sm"
                           : "bg-neutral-100 text-tosunga-black hover:bg-neutral-200/80"
                       }`}
                     >
-                      <span className="flex items-center gap-3.5">
-                        <Icon
-                          size={20}
-                          className={isActive ? "text-white" : "text-tosunga-green"}
-                        />
+                      <span className="flex items-center gap-3">
+                        {Icon && (
+                          <Icon
+                            size={18}
+                            className={isActive ? "text-white" : "text-tosunga-green"}
+                          />
+                        )}
                         {item.label}
                       </span>
-                      <ArrowRight size={18} className="opacity-60" />
+                      <ArrowRight size={16} className="opacity-60" />
                     </button>
                   );
                 })}
 
-              {/* Catégorie "À propos" avec sous-catégories dépliables */}
+              {/* Catégorie "À propos" avec sous-catégories (Pourquoi nous + 2 Modales mobile uniquement) */}
               <div className="rounded-2xl border border-neutral-200 bg-neutral-100 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setIsAboutMobileOpen((prev) => !prev)}
-                  className={`w-full flex items-center justify-between px-5 py-4 text-base font-bold transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-4 py-3.5 text-sm font-bold transition-all cursor-pointer ${
                     isAboutActive || isAboutMobileOpen
                       ? "bg-tosunga-greenLight text-tosunga-green"
                       : "text-tosunga-black hover:bg-neutral-200/80"
                   }`}
                 >
-                  <span className="flex items-center gap-3.5">
+                  <span className="flex items-center gap-3">
                     <Info
-                      size={20}
+                      size={18}
                       className={
                         isAboutActive || isAboutMobileOpen
                           ? "text-tosunga-green"
@@ -404,7 +439,7 @@ const handleOpenRequestHelp = () => {
                     <span>À propos</span>
                   </span>
                   <ChevronDown
-                    size={20}
+                    size={18}
                     className={`transition-transform duration-200 ${
                       isAboutMobileOpen ? "rotate-180 text-tosunga-green" : "opacity-60"
                     }`}
@@ -413,21 +448,38 @@ const handleOpenRequestHelp = () => {
 
                 {isAboutMobileOpen && (
                   <div className="bg-white border-t border-neutral-200 p-2 space-y-1">
-                    {aboutSubItems.map((sub) => {
-                      const subActive = location.pathname === sub.href;
+                    {/* Lien page Pourquoi nous */}
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate("/a-propos")}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        location.pathname === "/a-propos"
+                          ? "bg-tosunga-greenLight text-tosunga-green"
+                          : "text-neutral-700 hover:bg-neutral-100 hover:text-tosunga-black"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Info size={15} className="text-tosunga-green" />
+                        <span>Pourquoi nous</span>
+                      </span>
+                      <ArrowRight size={14} className="text-neutral-400" />
+                    </button>
+
+                    {/* Les 2 modales (Sécurité & Confidentialité) affichées uniquement sur mobile */}
+                    {mobileLegalSubItems.map((sub) => {
+                      const SubIcon = sub.icon;
                       return (
                         <button
-                          key={sub.href}
+                          key={sub.id}
                           type="button"
-                          onClick={() => handleNavigate(sub.href)}
-                          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
-                            subActive
-                              ? "bg-tosunga-greenLight text-tosunga-green"
-                              : "text-neutral-700 hover:bg-neutral-100 hover:text-tosunga-black"
-                          }`}
+                          onClick={() => handleOpenMobileLegalModal(sub.id)}
+                          className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-100 hover:text-tosunga-black transition-colors cursor-pointer"
                         >
-                          <span>{sub.label}</span>
-                          <ArrowRight size={15} className="text-neutral-400" />
+                          <span className="flex items-center gap-2.5">
+                            <SubIcon size={15} className="text-tosunga-green shrink-0" />
+                            <span className="text-left">{sub.label}</span>
+                          </span>
+                          <ArrowRight size={14} className="text-neutral-400 shrink-0" />
                         </button>
                       );
                     })}
@@ -436,25 +488,26 @@ const handleOpenRequestHelp = () => {
               </div>
             </div>
 
-           {/* Pied du menu plein écran : Bouton d'action rapide */}
-<div className="pt-4 border-t border-neutral-200 space-y-3">
-  
-  <button
-    type="button"
-    onClick={handleOpenRequestHelp}
-    className="w-full flex items-center justify-center gap-2 bg-tosunga-black hover:bg-tosunga-green text-white font-extrabold py-4 rounded-2xl shadow-lg transition-colors cursor-pointer group"
-  >
-    <PlusCircle size={20} className="text-tosunga-green group-hover:text-white transition-colors" />
-    <span>Lancer un appel à l'aide</span>
-  </button>
-  <p className="text-center text-[11px] text-neutral-500">
-    Plateforme solidaire enregistrée en RDC • Mobile Money & Visa
-  </p>
-</div>
+            {/* Pied du menu plein écran : Bouton d'action rapide */}
+            <div className="pt-3.5 border-t border-neutral-200 space-y-2.5">
+              <button
+                type="button"
+                onClick={handleOpenRequestHelp}
+                className="w-full flex items-center justify-center gap-2 bg-tosunga-black hover:bg-tosunga-green text-white font-extrabold py-3.5 rounded-2xl shadow-md transition-colors cursor-pointer group text-sm"
+              >
+                <PlusCircle
+                  size={18}
+                  className="text-tosunga-green group-hover:text-white transition-colors"
+                />
+                <span>Lancer un appel à l'aide</span>
+              </button>
+              <p className="text-center text-[11px] text-neutral-500">
+                Plateforme solidaire enregistrée en RDC • Mobile Money & Visa
+              </p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-
 
       <AnimatePresence>
   {isSearchOpen && (
@@ -633,15 +686,25 @@ const handleOpenRequestHelp = () => {
 )}
 </AnimatePresence>
 
-{/* Modale plein écran : Lancer un appel à l'aide */}
-<AnimatePresence>
-  {isRequestHelpModalOpen && (
-    <RequestHelpModal
-      isOpen={isRequestHelpModalOpen}
-      onClose={() => setIsRequestHelpModalOpen(false)}
-    />
-  )}
-</AnimatePresence>
-</>
+      {/* Modale plein écran : Lancer un appel à l'aide */}
+      <AnimatePresence>
+        {isRequestHelpModalOpen && (
+          <RequestHelpModal
+            isOpen={isRequestHelpModalOpen}
+            onClose={() => setIsRequestHelpModalOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Modales plein écran : Confidentialité & Sécurité (Menu mobile) */}
+      <PrivacyModal
+        isOpen={isPrivacyModalOpen}
+        onClose={() => setIsPrivacyModalOpen(false)}
+      />
+      <SecurityModal
+        isOpen={isSecurityModalOpen}
+        onClose={() => setIsSecurityModalOpen(false)}
+      />
+    </>
   );
 }

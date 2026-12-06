@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getCampaignImage } from "../utils/campaignImageLoader";
 import { createPortal } from "react-dom";
 
 import {
@@ -22,9 +23,9 @@ import {
 
 import santeImg from "../assets/sante.jpeg";
 
-const INITIAL_POSTS = [
+const RAW_POSTS = [
   {
-    id: 1,
+    id: 28,
     category: "Santé & Urgence",
     city: "Kinshasa",
     date: "04 Déc. 2026",
@@ -38,7 +39,7 @@ const INITIAL_POSTS = [
       "Grâce aux dons collectés via M-Pesa, Airtel Money et la diaspora en moins de 72 heures, maman Thérèse a pu bénéficier de sa chirurgie cardiaque avec succès à Kinshasa. Tous les reçus hospitaliers ont été audités et publiés dans notre registre de transparence.",
   },
   {
-    id: 2,
+    id: 22,
     category: "Éducation",
     city: "Lubumbashi",
     date: "01 Déc. 2026",
@@ -52,7 +53,7 @@ const INITIAL_POSTS = [
       "La mobilisation citoyenne et le soutien de nos partenaires locaux ont permis de régler directement les frais scolaires auprès de trois établissements partenaires à Lubumbashi, offrant à 250 élèves une année scolaire sereine.",
   },
   {
-    id: 3,
+    id: 29,
     category: "Action Humanitaire",
     city: "Goma",
     date: "28 Nov. 2026",
@@ -66,7 +67,7 @@ const INITIAL_POSTS = [
       "Nos équipes sur le terrain à Goma ont procédé à la distribution de kits sanitaires, de médicaments essentiels et de réserves d'eau potable aux familles les plus vulnérables, avec un suivi géolocalisé à chaque étape.",
   },
   {
-    id: 4,
+    id: 30,
     category: "Entrepreneuriat",
     city: "Bukavu",
     date: "22 Nov. 2026",
@@ -80,6 +81,12 @@ const INITIAL_POSTS = [
       "Grâce au fonds de relance solidaire, 15 femmes entrepreneures de Bukavu ont reçu des équipements professionnels et un accompagnement de gestion pour pérenniser leurs revenus familiaux.",
   },
 ];
+
+// Associe automatiquement 28.jpg, 22.jpg, 29.jpg, 30.jpg depuis src/assets/campaigns/
+const INITIAL_POSTS = RAW_POSTS.map((post) => ({
+  ...post,
+  image: getCampaignImage(post.id, post.image),
+}));
 
 const CATEGORIES = ["Tout", "Santé & Urgence", "Éducation", "Action Humanitaire", "Entrepreneuriat"];
 const CITIES_RDC = ["Kinshasa", "Lubumbashi", "Goma", "Bukavu", "Mbuji-Mayi", "Kisangani", "Matadi", "Kolwezi"];
@@ -100,7 +107,8 @@ export default function BlogPage() {
     author: "",
     content: "",
   });
-    // Bloque le scroll de l'arrière-plan quand une modale est ouverte
+
+  // Bloque le scroll de l'arrière-plan quand une modale est ouverte
   useEffect(() => {
     if (isCreateOpen || activePost) {
       document.body.style.overflow = "hidden";
@@ -111,7 +119,6 @@ export default function BlogPage() {
       document.body.style.overflow = "unset";
     };
   }, [isCreateOpen, activePost]);
-
 
   const filteredPosts = posts.filter((post) => {
     const matchesCat = selectedCategory === "Tout" || post.category === selectedCategory;
@@ -132,7 +139,7 @@ export default function BlogPage() {
     let shareLink = "";
     switch (platform) {
       case "whatsapp":
-        shareLink = `https://whatsapp.com{text}%20-%20${url}`;
+        shareLink = `https://wa.me{text}%20-%20${url}`;
         break;
       case "facebook":
         shareLink = `https://facebook.com{url}`;
@@ -154,41 +161,6 @@ export default function BlogPage() {
     window.open(shareLink, "_blank", "noopener,noreferrer");
   };
 
-  const handleNewImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setNewImagePreview(URL.createObjectURL(file));
-    }
-  };
-
-  const handlePublishPost = (e) => {
-    e.preventDefault();
-    if (!newPost.title.trim() || !newPost.content.trim()) return;
-
-    const today = new Date().toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-
-    const createdArticle = {
-      id: Date.now(),
-      category: newPost.category,
-      city: newPost.city,
-      date: today,
-      readTime: `${Math.max(1, Math.ceil(newPost.content.split(" ").length / 180))} min`,
-      author: newPost.author.trim() || "Contributeur Tosunga Ye",
-      image: newImagePreview || santeImg,
-      title: newPost.title.trim(),
-      excerpt: newPost.content.trim().slice(0, 130) + (newPost.content.length > 130 ? "..." : ""),
-      content: newPost.content.trim(),
-    };
-
-    setPosts([createdArticle, ...posts]);
-    setNewPost({ title: "", category: "Santé & Urgence", city: "Kinshasa", author: "", content: "" });
-    setNewImagePreview(null);
-    setIsCreateOpen(false);
-  };
 
   return (
     <div className="min-h-screen bg-neutral-200 sm:bg-neutral-100 pb-20 sm:pb-16">
