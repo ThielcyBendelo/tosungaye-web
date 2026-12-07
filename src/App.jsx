@@ -6,6 +6,7 @@ import MobileBottomNav from "./components/MobileBottomNav";
 import BlogPage from "./pages/BlogPage";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 import PrivateRoute from "./components/PrivateRoute";
+import FloatingSupportButton from "./components/FloatingSupportButton";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -218,6 +219,7 @@ const AppContent = () => {
 
       {!isDashboard && <Footer />}
       {!isDashboard && <MobileBottomNav />}
+      <FloatingSupportButton />
     </div>
   );
 };

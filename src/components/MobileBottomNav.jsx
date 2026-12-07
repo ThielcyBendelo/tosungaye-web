@@ -17,6 +17,14 @@ export default function MobileBottomNav() {
   const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
   const [isRequestHelpModalOpen, setIsRequestHelpModalOpen] = useState(false);
 
+  // Masque la barre inférieure sur les pages Login et Register
+  const isAuthPage =
+    location.pathname === "/login" || location.pathname === "/register";
+
+  if (isAuthPage) {
+    return null;
+  }
+
   const handleNavigate = (path) => {
     navigate(path);
   };
