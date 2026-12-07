@@ -17,11 +17,12 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Inter", "Saira", "sans-serif"],
-        serif: ["Playfair Display", "serif"],
-        display: ["Antonio", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        serif: ['"Lora"', 'Georgia', 'serif'],
       },
+      // ... vos couleurs existantes (tosunga-black, tosunga-green, etc.)
     },
   },
+
   plugins: [],
 };
