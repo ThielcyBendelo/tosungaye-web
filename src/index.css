@@ -1,111 +1,97 @@
-@import url('https://googleapis.com');
-
-@layer base {
-  body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.01em;
-  }
-
-  h1, h2, .font-serif {
-    font-family: 'Lora', Georgia, serif;
-    letter-spacing: -0.02em;
-  }
-}
-
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html {
-    font-family: 'Inter', sans-serif;
-    scroll-behavior: smooth;
+  /* Thème clair */
+  :root {
+    color-scheme: light;
+    --surface: 255 255 255;
+    --n-50: 246 247 249;
+    --n-100: 239 241 244;
+    --n-200: 227 230 235;
+    --n-300: 209 213 221;
+    --n-400: 150 157 170;
+    --n-500: 104 112 126;
+    --n-600: 75 82 95;
+    --n-700: 55 61 73;
+    --n-800: 33 38 48;
+    --n-900: 17 21 29;
+  }
+
+  /* Thème sombre */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface: 21 25 34;
+    --n-50: 11 14 20;
+    --n-100: 30 36 48;
+    --n-200: 41 48 63;
+    --n-300: 58 66 84;
+    --n-400: 110 119 138;
+    --n-500: 143 152 170;
+    --n-600: 172 180 196;
+    --n-700: 201 207 219;
+    --n-800: 225 229 237;
+    --n-900: 242 244 248;
   }
 
   body {
-    background-color: #FFFFFF;
-    color: #0A0A0A;
+    font-family: "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    @apply bg-surface text-neutral-900;
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  input, textarea, select {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--n-900));
+  }
+
+  button, a, input, textarea, select, article {
+    transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  :focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
   }
 }
 
-/* Activation forcée de la palette Vert, Blanc et Noir */
-.bg-tosunga-green { background-color: #059669 !important; }
-.hover\:bg-tosunga-green:hover { background-color: #059669 !important; }
-.hover\:bg-tosunga-greenDark:hover { background-color: #047857 !important; }
-.bg-tosunga-greenLight { background-color: #ECFDF5 !important; }
-.bg-tosunga-black { background-color: #0A0A0A !important; }
-.bg-tosunga-white { background-color: #FFFFFF !important; }
+/* Couleurs d'accent lisibles sur fond sombre */
+[data-theme="dark"] .bg-emerald-50 { background-color: rgb(6 78 59 / 0.35); }
+[data-theme="dark"] .text-emerald-700 { color: #34d399; }
+[data-theme="dark"] .bg-amber-50 { background-color: rgb(120 53 15 / 0.3); }
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-amber-800 { color: #fbbf24; }
+[data-theme="dark"] .text-red-600 { color: #f87171; }
 
-.text-tosunga-green { color: #059669 !important; }
-.hover\:text-tosunga-green:hover { color: #059669 !important; }
-.hover\:text-tosunga-greenDark:hover { color: #047857 !important; }
-.text-tosunga-black { color: #0A0A0A !important; }
-.text-tosunga-white { color: #FFFFFF !important; }
+/* Animations. « backwards » : aucune transformation ne reste après coup (les fenêtres fixes fonctionnent). */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(32px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { 50% { transform: scale(1.35); } }
 
-.border-tosunga-green { border-color: #059669 !important; }
-.border-tosunga-black { border-color: #0A0A0A !important; }
+.anim-page { animation: rise 0.35s ease-out backwards; }
+.anim-sheet { animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.anim-overlay { animation: fade 0.2s ease-out backwards; }
+.anim-pop { animation: pop 0.35s ease-out; }
+.anim-list > * { animation: rise 0.35s ease-out backwards; }
+.anim-list > :nth-child(2) { animation-delay: 0.06s; }
+.anim-list > :nth-child(3) { animation-delay: 0.12s; }
+.anim-list > :nth-child(n + 4) { animation-delay: 0.18s; }
+.hover-lift:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.35); }
 
-/* Grille architecturale + Animation RippleGrid */
-.bg-tosunga-grid {
-  background-size: 44px 44px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-@keyframes rippleWave {
-  0% {
-    transform: translate(-50%, -50%) scale(0.4);
-    opacity: 0.7;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(2.4);
-    opacity: 0;
-  }
-}
-
-.animate-ripple-1 {
-  animation: rippleWave 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.animate-ripple-2 {
-  animation: rippleWave 6s cubic-bezier(0.22, 1, 0.36, 1) 2s infinite;
-}
-
-.animate-ripple-3 {
-  animation: rippleWave 6s cubic-bezier(0.22, 1, 0.36, 1) 4s infinite;
-}
-
-/* Grille subtile pour fond blanc (Tosunga Ye Light Grid) */
-.bg-tosunga-grid-light {
-  background-size: 36px 36px;
-  background-image: 
-    linear-gradient(to right, rgba(5, 150, 105, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(5, 150, 105, 0.08) 1px, transparent 1px);
-}
-
-/* Masque radial doux pour fondre les bords de la grille dans le blanc */
-.mask-radial-fade {
-  mask-image: radial-gradient(ellipse at center, black 45%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 80%);
-}
-
-
-/* Empêche le zoom automatique sur iOS lors de la saisie dans tous les champs */
+/* Évite le zoom automatique d'iOS à la saisie. */
 @media screen and (max-width: 768px) {
-  input[type="text"],
-  input[type="search"],
-  input[type="email"],
-  input[type="tel"],
-  input[type="number"],
-  input[type="password"],
-  input[type="url"],
-  input[type="date"],
-  textarea,
-  select {
-    font-size: 16px !important;
-  }
+  input, textarea, select { font-size: 16px !important; }
 }

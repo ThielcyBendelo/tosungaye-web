@@ -5,6 +5,9 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Couleurs pilotées par le thème (voir index.css).
+        surface: 'rgb(var(--surface) / <alpha-value>)',
+        neutral: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [n, `rgb(var(--n-${n}) / <alpha-value>)`])),
         tosunga: {
           green: '#059669',      // Vert principal (espoir, solidarité)
           greenDark: '#047857',  // Vert au survol
