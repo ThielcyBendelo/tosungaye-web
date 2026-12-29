@@ -1,5 +1,5 @@
 // Mosaïque 3 colonnes : profil, Explorer et contenus enregistrés.
-import { Eye, Play } from "lucide-react";
+import { Eye, Images, Play } from "lucide-react";
 
 const compact = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
 
@@ -16,6 +16,9 @@ export default function Grid({ posts, onOpen, onSupport, empty, views = {} }) {
               <img src={p.media.url} alt="" loading="lazy" className="w-full h-full object-cover" />
             )}
           </button>
+          {p.media.urls?.length > 1 && (
+            <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white"><Images size={11} /> {p.media.urls.length}</span>
+          )}
           {p.media.type === "video" && (
             <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white">
               {views[p.id] ? <><Eye size={11} /> {compact.format(views[p.id])}</> : <Play size={11} />}

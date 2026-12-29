@@ -95,7 +95,7 @@ function useLocalSocial() {
 
   return {
     others: ACCOUNTS, signedIn: true, followCounts,
-    isFriend: (id) => state.follows[id] === "following", views: {}, friendLikes: {}, addView: () => {},
+    isStaff: false, stories: null, isFriend: (id) => state.follows[id] === "following", views: {}, friendLikes: {}, addView: () => {},
     ...state, posts, me, isMine, account, canSee, patch, toggle, toggleFollow, addComment,
     publish, updateMe, switchAccount, addAccount, addUpdate, markNotifsSeen,
   };

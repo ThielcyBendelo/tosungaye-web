@@ -3,7 +3,11 @@ import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-d
 import { ChevronDown, Heart, Home, PlaySquare, Plus, Search, Send, User } from "lucide-react";
 import DonateModal from "../site/DonateModal";
 import Messages from "./Messages";
+import Calls from "./Calls";
+import OrgBanner from "./OrgBanner";
 import useSocial from "./useSocial";
+import Brand from "../site/Brand";
+import Loader from "../site/Loader";
 import PostCard from "./PostCard";
 import CreatePost from "./CreatePost";
 import Sheet from "./Sheet";
@@ -11,6 +15,7 @@ import Profile from "./Profile";
 import Avatar from "./Avatar";
 import Explore from "./Explore";
 import Reels from "./Reels";
+import Stories from "./Stories";
 import useInbox from "./useInbox";
 import { SideNav, RightRail } from "./Desktop";
 
@@ -21,6 +26,7 @@ const LINKS = [["/", Home, "Accueil"], ["/reels", PlaySquare, "Reels"], ["/messa
 const Empty = ({ children }) => <p className="px-6 py-16 text-center text-sm text-neutral-500">{children}</p>;
 
 function Posts({ posts, social, onSupport, empty }) {
+  if (social.loading) return <Loader />;
   const visible = posts.filter((p) => !social.hidden[p.id] && social.canSee(p.authorId));
   if (!visible.length) return <Empty>{empty}</Empty>;
   return visible.map((p) => <PostCard key={p.id} post={p} social={social} onSupport={onSupport} />);
@@ -39,7 +45,7 @@ export default function SocialApp() {
   // Seul l'accueil garde la barre du haut ; les autres écrans ont la leur.
   const isHome = pathname === "/";
   const inbox = useInbox(social.remote && social.signedIn ? social.me.id : null);
-  const unread = inbox.messages?.some((m) => m.recipient_id === social.me.id && !m.read_at);
+  const { unread } = inbox;
   const [supported, setSupported] = useState(null);
   const closeCreate = useCallback(() => setCreating(null), []);
   const openNotifications = () => { setNotifications(true); social.markNotifsSeen(); };
@@ -59,13 +65,13 @@ export default function SocialApp() {
       <div className="flex-1 min-w-0">
       {/* Barre supérieure mobile de l'accueil */}
       <header className={`lg:hidden sticky top-0 z-30 bg-surface border-b border-neutral-200 ${isHome ? "" : "hidden"}`}>
-        <div className="max-w-xl mx-auto flex items-center justify-between px-2 h-14">
+        <div className="max-w-xl mx-auto flex items-center justify-between px-2 h-16">
           <button type="button" onClick={() => setCreating("menu")} aria-label="Créer une publication" className="p-2.5">
             <Plus size={26} />
           </button>
           <div className="relative">
-            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="true" aria-expanded={menuOpen} className="flex items-center gap-1 font-bold text-lg py-2 px-3">
-              Tosunga <span className="text-emerald-600">Ye</span> <ChevronDown size={18} />
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="true" aria-expanded={menuOpen} className="flex items-center gap-1 py-1 px-2">
+              <Brand /> <ChevronDown size={18} />
             </button>
             {menuOpen && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full w-44 bg-surface border border-neutral-200 rounded-2xl shadow-lg py-1">
@@ -89,7 +95,7 @@ export default function SocialApp() {
         </div>
       </header>
 
-      <main className={`mx-auto bg-surface sm:bg-transparent ${isReels ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0" : "pb-20 lg:pb-8 sm:pt-4"} ${isProfile ? "max-w-3xl" : "max-w-xl"}`}>
+      <main className={`mx-auto bg-surface sm:bg-transparent ${isReels ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0" : "pb-20 lg:pb-8 sm:pt-4"} ${isProfile ? "max-w-3xl" : isHome ? "max-w-xl lg:max-w-[30rem]" : "max-w-xl"}`}>
         {pathname === "/" && (
           <div className="hidden lg:flex gap-2 pb-3">
             {Object.entries(FILTERS).map(([key, label]) => (
@@ -97,11 +103,13 @@ export default function SocialApp() {
             ))}
           </div>
         )}
+        {(isHome || isProfile) && social.remote && social.signedIn && social.me.type === "organisation" && <OrgBanner key={social.me.id} uid={social.me.id} />}
         <Routes>
           <Route
             path="/"
             element={
               <>
+                <Stories social={social} />
                 {filter !== "all" && <p className="lg:hidden px-3 py-2 text-xs font-bold text-neutral-500">{FILTERS[filter]}</p>}
                 <Posts
                   {...shared}
@@ -160,6 +168,8 @@ export default function SocialApp() {
           )}
         </Sheet>
       )}
+
+      {social.remote && social.signedIn && <Calls key={social.me.id} social={social} enabled={inbox.rich} />}
 
       {supported && <DonateModal key={supported.id} campaign={supported} onClose={() => setSupported(null)} />}
     </div>

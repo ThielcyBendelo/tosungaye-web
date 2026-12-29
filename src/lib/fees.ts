@@ -6,7 +6,7 @@ export interface TransactionBreakdown {
 }
 
 const PLATFORM_FEE_RATE = 0.05; // 5% pour Tosunga Ye
-const OPERATOR_FEE_RATE = 0.035; // ~3.5% frais moyens agrégateur RDC (CinetPay/Mobile Money)
+const OPERATOR_FEE_RATE = 0.035; // ~3.5% frais moyens agrégateur RDC (Mobile Money)
 
 export function calculateTransactionFees(
   netDonation: number,

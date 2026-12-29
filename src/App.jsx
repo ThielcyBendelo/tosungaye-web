@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Layout from "./site/Layout";
+import Loader from "./site/Loader";
 import { useTwoStepGuard } from "./site/auth-helpers";
 import { watchAccounts } from "./lib/accounts";
 
@@ -10,9 +11,11 @@ const named = (load, name) => lazy(() => load().then((module) => ({ default: mod
 const campaigns = () => import("./site/Campaigns");
 const info = () => import("./site/Info");
 const auth = () => import("./site/Auth");
+const help = () => import("./site/Help");
 
 const SocialApp = lazy(() => import("./social/SocialApp"));
 const RequestHelp = lazy(() => import("./site/RequestHelp"));
+const Organisation = lazy(() => import("./site/Organisation"));
 const Admin = lazy(() => import("./site/Admin"));
 const CampaignList = named(campaigns, "CampaignList");
 const CampaignDetail = named(campaigns, "CampaignDetail");
@@ -24,20 +27,22 @@ const PAGES = [
   ["cagnottes", CampaignList],
   ["cagnottes/:id", CampaignDetail],
   ["demander-aide", RequestHelp],
+  ["organisation", Organisation],
   ["comment-ca-marche", named(info, "HowItWorks")],
   ["a-propos", named(info, "About")],
   ["confidentialite", named(info, "Privacy")],
   ["transparence", named(info, "Transparency")],
   ["contact", named(info, "Contact")],
+  ["faq", named(help, "Faq")],
+  ["conditions", named(help, "Terms")],
   ["blog", named(info, "News")],
   ["login", named(auth, "Login")],
   ["register", named(auth, "Register")],
   ["mot-de-passe", named(auth, "ForgotPassword")],
   ["nouveau-mot-de-passe", named(auth, "NewPassword")],
-  ["admin", Admin],
 ];
 
-const Loading = () => <p role="status" className="py-24 text-center text-sm text-neutral-500">Chargement…</p>;
+const Loading = () => <Loader />;
 
 export default function App() {
   const { pathname } = useLocation();
@@ -61,12 +66,14 @@ export default function App() {
   return (
     <>
       <ToastContainer position="top-center" autoClose={3500} />
-      {offline && <p className="bg-amber-600 text-white text-xs text-center py-1.5 px-4">Connexion internet coupée. Vérifiez votre réseau.</p>}
+      {/* La messagerie a son propre bandeau, en bas. */}
+      {offline && pathname !== "/messages" && <p className="bg-amber-600 text-white text-xs text-center py-1.5 px-4">Connexion internet coupée. Vérifiez votre réseau.</p>}
       <Suspense fallback={<Loading />}>
         {SOCIAL.test(pathname) ? (
           <SocialApp />
         ) : (
           <Routes>
+            <Route path="admin" element={<Admin />} />
             <Route element={<Layout />}>
               {PAGES.map(([path, page]) => {
                 const Component = page;

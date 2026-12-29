@@ -1,40 +1,18 @@
-# 🐳 Multi-stage Docker build pour optimiser la taille de l'image
-
-# Stage 1: Builder
-FROM node:18-alpine AS builder
-
+# Site Tosunga Ye servi par Nginx (le déploiement habituel reste Netlify).
+# Les variables VITE_* sont publiques et figées à la construction : ne jamais y mettre de secret.
+FROM node:22-alpine AS builder
 WORKDIR /app
-
-# Copier les fichiers de package
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+ARG VITE_API_URL
 COPY package*.json ./
-
-# Installer les dépendances
 RUN npm ci
-
-# Copier le code source
 COPY . .
-
-# Builder l'application
 RUN npm run build
 
-# Stage 2: Runtime
 FROM nginx:alpine
-
-# Copier les fichiers buildés depuis le builder
 COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Copier la configuration Nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# Installer curl pour les health checks
-RUN apk add --no-cache curl
-
-# Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:80/ || exit 1
-
-# Port d'exposition
+  CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1
 EXPOSE 80
-
-# Démarrer Nginx
-CMD ["nginx", "-g", "daemon off;"]

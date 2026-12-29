@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AtSign, ChevronDown, Contact, Grid3x3, Link as LinkIcon, Lock, Menu, Plus, ShieldCheck, SquarePlay, X } from "lucide-react";
+import Loader from "../site/Loader";
 import Avatar from "./Avatar";
 import FollowButton from "./FollowButton";
 import Grid from "./Grid";
@@ -19,7 +20,7 @@ export default function Profile({ social, onSupport, onCreate }) {
   const [opened, setOpened] = useState(null); // publication
 
   const account = accountId ? social.account(accountId) : social.me;
-  if (social.loading) return <p className="py-16 text-center text-sm text-neutral-500">Chargement...</p>;
+  if (social.loading) return <Loader />;
   if (!accountId && !social.signedIn) {
     return (
       <div className="py-16 text-center text-sm">

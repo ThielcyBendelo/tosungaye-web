@@ -9,7 +9,7 @@
     <title>Tosunga Ye | Plateforme Solidaire & Financement Participatif en RDC</title>
     <meta
       name="description"
-      content="Tosunga Ye est la plateforme congolaise d'entraide et de financement participatif. Soutenez des causes vérifiées en RDC et dans le monde par Mobile Money (M-Pesa, Airtel, Orange) et carte bancaire."
+      content="Tosunga Ye est la plateforme congolaise d'entraide et de financement participatif. Soutenez des causes vérifiées en RDC et dans le monde par Mobile Money (M-Pesa, Orange, Airtel, Afrimoney)."
     />
     <meta
       name="keywords"
@@ -19,10 +19,12 @@
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" as="image" href="/ty_logo.jpeg" />
+    <link rel="preload" as="image" href="/logo-ty.png" />
 
     <!-- Icônes -->
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="apple-touch-icon" href="ty_logo.jpeg" />
 
     <!-- Couleurs de thème (Vert Tosunga Ye #059669 & Noir profond #0A0A0A) -->
     <meta name="theme-color" content="#059669" />
@@ -39,7 +41,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap"
       rel="stylesheet"
     />
 
@@ -47,9 +49,9 @@
     <meta property="og:title" content="Tosunga Ye | Chaque geste sauve une vie en RDC" />
     <meta
       property="og:description"
-      content="Publiez votre besoin ou soutenez directement une famille en difficulté en RDC via Mobile Money et carte bancaire. Des causes vérifiées avant publication."
+      content="Publiez votre besoin ou soutenez directement une famille en difficulté en RDC via Mobile Money. Des causes vérifiées avant publication."
     />
-    <meta property="og:image" content="/icon-512.png" />
+    <meta property="og:image" content="/ty_logo.jpeg" />
     <meta property="og:url" content="https://tosungaye.cd" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_CD" />
@@ -59,11 +61,32 @@
     <meta name="twitter:title" content="Tosunga Ye | Plateforme Solidaire en RDC" />
     <meta
       name="twitter:description"
-      content="Soutenez des causes urgentes et vérifiées en République Démocratique du Congo via Mobile Money et carte bancaire."
+      content="Soutenez des causes urgentes et vérifiées en République Démocratique du Congo via Mobile Money."
     />
-    <meta name="twitter:image" content="/icon-512.png" />
+    <meta name="twitter:image" content="/ty_logo.jpeg" />
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 24px calc(32px + env(safe-area-inset-bottom)); background: #fff; font-family: "Inter", system-ui, sans-serif; transition: opacity .4s ease; }
+      #splash.fin { opacity: 0; pointer-events: none; }
+      #splash .splash-center { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      #splash img { width: min(62vw, 260px); height: auto; animation: splash-in .7s ease both; }
+      #splash i { width: 30px; height: 30px; border: 3px solid #d1fae5; border-top-color: #059669; border-radius: 50%; animation: splash-spin .8s linear infinite; }
+      #splash p { margin: 0; text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: #11151d; }
+      #splash b { color: #059669; }
+      #splash small { display: block; margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #68707e; }
+      @keyframes splash-in { from { opacity: 0; transform: scale(.92); } }
+      @keyframes splash-spin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body class="bg-white text-[#0A0A0A] antialiased selection:bg-[#059669] selection:text-white">
+    <!-- Écran d'ouverture, visible avant le chargement de l'application -->
+    <div id="splash" role="status" aria-label="Ouverture de Tosunga Ye">
+      <span></span>
+      <div class="splash-center">
+        <img src="/ty_logo.jpeg" alt="Logo Tosunga Ye" width="260" height="260" />
+        <i aria-hidden="true"></i>
+      </div>
+      <p>Tosunga <b>Ye</b><small>L'entraide vérifiée en RDC</small></p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

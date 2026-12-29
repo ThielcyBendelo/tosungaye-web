@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bookmark, Heart, HeartHandshake, Lock, Menu, MessageCircle, Repeat2, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import PostSheet from "./PostSheets";
+import Gallery from "./Gallery";
 import Avatar from "./Avatar";
 
 const money = (value, currency) => `${value.toLocaleString("fr-FR")} ${currency}`;
@@ -40,7 +41,7 @@ export default function PostCard({ post, social, onSupport }) {
         </button>
       </header>
 
-      <div className="relative bg-black aspect-square sm:aspect-[4/3]">
+      <div className="relative bg-black aspect-square sm:aspect-[4/3] lg:aspect-[16/10]">
         {post.media.type === "video" ? (
           <video
             ref={videoRef}
@@ -52,6 +53,8 @@ export default function PostCard({ post, social, onSupport }) {
             onPlay={() => setEnded(false)}
             className="w-full h-full object-contain"
           />
+        ) : post.media.urls?.length > 1 ? (
+          <Gallery urls={post.media.urls} alt={campaign.title} />
         ) : (
           <img src={post.media.url} alt={campaign.title} loading="lazy" className="w-full h-full object-cover" />
         )}
@@ -106,6 +109,9 @@ export default function PostCard({ post, social, onSupport }) {
           <HeartHandshake size={18} /> Soutenir la cause
         </button>
         {!campaign.verified && <p className="text-[11px] text-amber-700 text-center">Dons ouverts après vérification du dossier.</p>}
+        {!campaign.verified && social.isStaff && (
+          <Link to="/admin?tab=causes" className="block rounded-xl border border-emerald-600 py-2.5 text-center text-xs font-bold text-emerald-700">Examiner ce dossier</Link>
+        )}
       </div>
 
       {panel && <PostSheet name={panel} post={post} social={social} onClose={() => setPanel(null)} />}

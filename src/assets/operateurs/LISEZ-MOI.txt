@@ -1,0 +1,9 @@
+Déposez ici les logos officiels des opérateurs (fournis par eux ou par Moko Afrika),
+avec exactement ces noms (png, svg, jpg ou webp) :
+
+  mpesa.png
+  orange.png
+  airtel.png
+  afrimoney.png
+
+Tant qu'un fichier manque, le bouton affiche le nom de l'opérateur.

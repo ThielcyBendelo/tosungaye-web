@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { MapPin, ShieldCheck } from "lucide-react";
 import { money } from "./api";
+import Loader from "./Loader";
 
 export const input = "w-full rounded-xl border border-neutral-300 bg-surface px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 export const button = "inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50";
@@ -38,7 +39,7 @@ export const Empty = ({ children }) => <p className={`${card} px-6 py-12 text-ce
 
 // Affiche chargement, erreur ou liste vide avant le contenu.
 export const Loaded = ({ query, empty, children }) => {
-  if (query.loading) return <p role="status" className="py-12 text-center text-sm text-neutral-500">Chargement…</p>;
+  if (query.loading) return <Loader />;
   if (query.error) return <Empty>{query.error}</Empty>;
   if (empty && !query.data?.length) return <Empty>{empty}</Empty>;
   return children(query.data);
@@ -58,10 +59,17 @@ export const Progress = ({ campaign }) => {
   );
 };
 
+export const Cover = ({ media, className }) => {
+  if (!media) return null;
+  return media.type === "video"
+    ? <video src={media.url} muted playsInline preload="metadata" className={className} />
+    : <img src={media.url} alt="" loading="lazy" className={className} />;
+};
+
 export const CampaignTile = ({ campaign, onSupport }) => (
   <article className={`${card} hover-lift overflow-hidden flex flex-col`}>
     <Link to={`/cagnottes/${campaign.id}`} className="block aspect-[16/9] bg-emerald-50">
-      {campaign.cover_url && <img src={campaign.cover_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+      <Cover media={campaign.media} className="h-full w-full object-cover" />
     </Link>
     <div className="p-4 flex-1 flex flex-col gap-3">
       <p className="flex items-center gap-3 text-xs text-neutral-500">

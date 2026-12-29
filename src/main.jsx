@@ -19,3 +19,10 @@ createRoot(document.getElementById("root")).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+// L'écran d'ouverture reste au moins 1,2 seconde, puis s'efface.
+const splash = document.getElementById("splash");
+setTimeout(() => {
+  splash?.classList.add("fin");
+  setTimeout(() => splash?.remove(), 450);
+}, Math.max(0, 1200 - performance.now()));

@@ -1,0 +1,30 @@
+# Vérifie chaque envoi. La mise en ligne est faite par Netlify, relié à ce dépôt.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Vérifie seulement que l'image se construit ; la mise en ligne reste Netlify.
+      - run: docker build -t tosunga-web .

@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Share2, ShieldCheck, Clock } from "lucide-react";
 import { toast } from "react-toastify";
 import { CATEGORIES, day, getCampaign, listCampaigns, toCampaign, useQuery } from "./api";
-import { button, card, CampaignTile, Empty, ghost, input, Loaded, Page, Progress } from "./ui";
+import { button, card, CampaignTile, Cover, Empty, ghost, input, Loaded, Page, Progress } from "./ui";
 import DonateModal from "./DonateModal";
 
 export function CampaignList() {
@@ -38,7 +38,6 @@ export function CampaignList() {
 
 export function CampaignDetail() {
   const { id } = useParams();
-  const [params] = useSearchParams();
   const query = useQuery(getCampaign(id), [id]);
   const [supporting, setSupporting] = useState(false);
 
@@ -63,8 +62,7 @@ export function CampaignDetail() {
           const c = toCampaign(row);
           return (
             <article className="anim-page space-y-5">
-              {params.get("paiement") === "retour" && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Merci. Le montant sera ajouté dès que CinetPay aura confirmé le paiement.</p>}
-              {c.cover_url && <img src={c.cover_url} alt="" className="w-full max-h-96 rounded-2xl object-cover" />}
+              <Cover media={c.media} className="w-full max-h-96 rounded-2xl object-cover" />
               <p className={`flex items-center gap-1.5 text-sm font-semibold ${c.verified ? "text-emerald-700" : "text-amber-700"}`}>
                 {c.verified ? <><ShieldCheck size={16} /> Cause vérifiée</> : <><Clock size={16} /> {c.status === "rejected" ? `Refusée${c.rejection_reason ? ` : ${c.rejection_reason}` : ""}` : "En attente de vérification"}</>}
               </p>

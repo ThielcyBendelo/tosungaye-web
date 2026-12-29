@@ -28,7 +28,7 @@ export const HowItWorks = () => (
     <Cards items={[
       ["1. Déposer un dossier", "Créez un compte, racontez la situation, fixez un objectif en USD ou CDF et joignez un justificatif."],
       ["2. Vérification", "L'équipe examine le dossier et le justificatif. Une cause n'est publiée qu'après acceptation."],
-      ["3. Soutenir", "Chacun peut donner par Mobile Money ou carte bancaire via CinetPay. Les frais sont affichés avant de payer."],
+      ["3. Soutenir", "Chacun peut donner par M-Pesa, Orange Money, Airtel Money ou Afrimoney, et valide avec son code PIN. Les frais sont affichés avant de payer."],
       ["4. Suivre", "Le montant collecté est mis à jour après confirmation du paiement et les dons apparaissent au registre public."],
     ]} />
     <div className="mt-6 flex flex-wrap gap-2">

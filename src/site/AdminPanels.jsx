@@ -1,104 +1,11 @@
-// Panneaux d'administration : statistiques, comptes, dons, journal et réglages.
+// Panneaux d'administration : comptes, dons, journal et réglages.
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { Download, FileText, Flag, Mail, Search, ShieldCheck, Users } from "lucide-react";
+import { Download, Search, ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { day, explain, money, run, useQuery } from "./api";
+import { exportCsv } from "./csv";
 import { card, Empty, Field, ghost, input, Loaded } from "./ui";
-
-const exportCsv = (name, rows) => {
-  if (!rows.length) return;
-  const keys = Object.keys(rows[0]);
-  // Une cellule commençant par = + - @ serait exécutée comme formule par un tableur.
-  const cell = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-  const text = [keys.join(";"), ...rows.map((r) => keys.map((k) => cell(r[k])).join(";"))].join("\n");
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
-  link.download = `${name}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
-};
-
-const Table = ({ rows }) => (
-  <details className="mt-2 text-xs text-neutral-500">
-    <summary className="cursor-pointer">Voir en tableau</summary>
-    <table className="mt-2 w-full">
-      <tbody>{rows.map((r) => <tr key={r.label}><th className="text-left font-normal py-0.5">{r.label}</th><td className="text-right">{r.value}</td></tr>)}</tbody>
-    </table>
-  </details>
-);
-
-// Une seule série : pas de légende, la valeur est lisible au survol et dans le tableau.
-const Columns = ({ title, rows }) => {
-  const max = Math.max(1, ...rows.map((r) => r.value));
-  return (
-    <figure className={`${card} p-4`}>
-      <figcaption className="text-sm font-bold">{title}</figcaption>
-      <p className="text-xs text-neutral-500">Maximum sur la période : {Math.max(...rows.map((r) => r.value))}</p>
-      <div className="mt-3 flex h-32 items-end gap-0.5 border-b border-neutral-200">
-        {rows.map((r) => (
-          <div key={r.label} title={`${r.label} : ${r.value}`} className="flex h-full flex-1 items-end justify-center hover:bg-neutral-100">
-            <div className="w-full max-w-5 rounded-t bg-emerald-600" style={{ height: `${(r.value / max) * 100}%` }} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-1 flex justify-between text-[10px] text-neutral-500"><span>{rows[0]?.label}</span><span>{rows.at(-1)?.label}</span></div>
-      <Table rows={rows} />
-    </figure>
-  );
-};
-
-const Bars = ({ title, rows }) => {
-  const max = Math.max(1, ...rows.map((r) => r.value));
-  return (
-    <figure className={`${card} p-4`}>
-      <figcaption className="text-sm font-bold">{title}</figcaption>
-      {!rows.length && <p className="py-6 text-center text-sm text-neutral-500">Aucune donnée.</p>}
-      <ul className="mt-3 space-y-2">
-        {rows.map((r) => (
-          <li key={r.label} title={`${r.label} : ${r.value}`} className="grid grid-cols-[110px_1fr_auto] items-center gap-2 text-xs">
-            <span className="truncate">{r.label}</span>
-            <span className="h-3"><span className="block h-full rounded-r bg-emerald-600" style={{ width: `${(r.value / max) * 100}%` }} /></span>
-            <strong>{r.value}</strong>
-          </li>
-        ))}
-      </ul>
-    </figure>
-  );
-};
-
-export function Overview({ go }) {
-  const query = useQuery(() => supabase.rpc("admin_overview"));
-  return (
-    <Loaded query={query}>
-      {(o) => !o ? <Empty>Accès réservé à l'équipe.</Empty> : (
-        <div className="space-y-4">
-          <div className="anim-list grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {[["Dossiers à vérifier", o.pending, FileText, "causes"], ["Messages à traiter", o.messages, Mail, "messages"], ["Signalements", o.reports, Flag, "reports"], ["Comptes", o.users, Users]].map(([label, value, icon, target]) => {
-              const Icon = icon;
-              return (
-                <button key={label} type="button" disabled={!target} onClick={() => go(target)} className={`${card} p-4 text-left ${target ? "hover-lift" : ""}`}>
-                  <Icon size={18} className="text-emerald-700" />
-                  <span className="mt-2 block text-2xl font-bold">{value}</span>
-                  <span className="text-xs text-neutral-500">{label}</span>
-                </button>
-              );
-            })}
-          </div>
-          <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {[["Collecté en USD", money(o.total_usd, "USD")], ["Collecté en CDF", money(o.total_cdf, "CDF")], ["Causes vérifiées", o.verified], ["Publications", o.posts]].map(([label, value]) => (
-              <div key={label} className={`${card} p-4`}><dt className="text-xs text-neutral-500">{label}</dt><dd className="mt-1 text-lg font-bold">{value}</dd></div>
-            ))}
-          </dl>
-          <div className="grid gap-4 xl:grid-cols-2">
-            <Columns title="Inscriptions sur 14 jours" rows={o.signups || []} />
-            <Bars title="Causes par catégorie" rows={o.categories || []} />
-          </div>
-        </div>
-      )}
-    </Loaded>
-  );
-}
 
 const ROLE = { user: "Membre", verifier: "Vérificateur", admin: "Administrateur" };
 const KYC = { pending: "Identité à vérifier", verified: "Identité vérifiée", rejected: "Identité refusée" };
@@ -106,6 +13,7 @@ const KYC = { pending: "Identité à vérifier", verified: "Identité vérifiée
 export function UsersPanel({ uid }) {
   const query = useQuery(() => supabase.rpc("admin_users"));
   const [search, setSearch] = useState("");
+  const [role, setRole] = useState("");
   const update = async (user, changes) => {
     const next = { ...user, ...changes };
     if (changes.role && !window.confirm(`Donner le rôle « ${ROLE[next.role]} » à ${user.display_name} ?`)) return;
@@ -120,13 +28,20 @@ export function UsersPanel({ uid }) {
   return (
     <Loaded query={query} empty="Aucun compte.">
       {(rows) => {
-        const list = rows.filter((u) => `${u.display_name} ${u.handle} ${u.email} ${u.phone}`.toLowerCase().includes(search.trim().toLowerCase()));
+        const list = rows.filter((u) => (!role || (role === "suspended" ? !u.is_active : u.role === role)) && `${u.display_name} ${u.handle} ${u.email} ${u.phone}`.toLowerCase().includes(search.trim().toLowerCase()));
         return (
           <div className="space-y-3">
             <div className="flex gap-2">
               <div className="flex-1"><Field label="Rechercher" icon={Search}><input type="search" className={input} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, e-mail, téléphone" /></Field></div>
               <button type="button" className={`${ghost} self-end`} onClick={() => exportCsv("comptes", list)}><Download size={16} /> CSV</button>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {[["", "Tous"], ...Object.entries(ROLE), ["suspended", "Suspendus"]].map(([key, label]) => (
+                <button key={key} type="button" aria-pressed={role === key} onClick={() => setRole(key)} className={`rounded-full px-3 py-1.5 text-xs font-bold ${role === key ? "bg-neutral-900 text-surface" : "border border-neutral-200 bg-surface"}`}>{label}</button>
+              ))}
+              <span className="ml-auto text-xs text-neutral-500">{list.length} compte(s)</span>
+            </div>
+            {!list.length && <Empty>Aucun compte ne correspond.</Empty>}
             {list.map((u) => (
               <article key={u.id} className={`${card} p-4 text-sm ${u.is_active ? "" : "opacity-60"}`}>
                 <h2 className="flex items-center gap-1.5 font-bold">{u.display_name} {u.kyc_status === "verified" && <ShieldCheck size={15} className="text-emerald-600" />}</h2>
@@ -149,11 +64,20 @@ const STATE = { pending: "En attente", success: "Confirmé", failed: "Échoué" 
 
 export function Donations() {
   const query = useQuery(() => supabase.rpc("admin_donations"));
+  const [status, setStatus] = useState("");
   return (
     <Loaded query={query} empty="Aucun don pour le moment.">
-      {(rows) => (
+      {(all) => {
+        const rows = all.filter((d) => !status || d.status === status);
+        return (
         <div className="space-y-3">
-          <button type="button" className={ghost} onClick={() => exportCsv("dons", rows)}><Download size={16} /> Exporter en CSV</button>
+          <div className="flex flex-wrap items-center gap-2">
+            {[["", "Tous"], ...Object.entries(STATE)].map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)} className={`rounded-full px-3 py-1.5 text-xs font-bold ${status === key ? "bg-neutral-900 text-surface" : "border border-neutral-200 bg-surface"}`}>{label}</button>
+            ))}
+            <button type="button" className={`${ghost} ml-auto`} onClick={() => exportCsv("dons", rows)}><Download size={16} /> CSV</button>
+          </div>
+          {!rows.length && <Empty>Aucun don dans cette liste.</Empty>}
           <ul className={`${card} divide-y divide-neutral-100`}>
             {rows.map((d) => (
               <li key={d.id} className="flex items-center gap-3 p-3 text-sm">
@@ -166,7 +90,8 @@ export function Donations() {
             ))}
           </ul>
         </div>
-      )}
+        );
+      }}
     </Loaded>
   );
 }

@@ -5,6 +5,8 @@ import { supabase } from "../lib/supabase";
 import { explain, useSession } from "./api";
 import { back, checkPassword, google, sendCode, twoStepRequired } from "./auth-helpers";
 import { Password } from "./inputs";
+import OrgFields from "./OrgFields";
+import Loader from "./Loader";
 import { button, card, Empty, Field, ghost, input, Page } from "./ui";
 
 const MESSAGES = {
@@ -60,11 +62,14 @@ const Shell = ({ icon, title, intro, children, footer }) => {
 };
 
 const Submit = ({ state, children }) => (
+  <>
+  {state.busy && <Loader full label="Connexion en cours…" />}
   <button type="submit" className={`${button} w-full group`} disabled={state.busy}>
     {state.busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : null}
     {state.busy ? "Patientez…" : children}
     {!state.busy && <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />}
   </button>
+  </>
 );
 
 function GoogleButton({ state, act }) {
@@ -191,26 +196,28 @@ export function Login() {
 
 export function Register() {
   const navigate = useNavigate();
-  const [form, bind] = useForm({ name: "", email: "", phone: "", city: "", country: "RD Congo", password: "", confirm: "" });
+  const [form, bind] = useForm({ name: "", email: "", phone: "", city: "", country: "RD Congo", password: "", confirm: "", id_nat: "", rccm: "", tax_number: "", province: "", postal_code: "" });
   const [type, setType] = useState("user");
+  const setOrg = (key, value) => bind(key).onChange({ target: { value } });
   const [state, act] = useAction();
   const [step, setStep] = useState(false);
 
-  if (step) return <CodeStep email={form.email} type="signup" to="/profil" onBack={() => setStep(false)} />;
+  const next = type === "organisation" ? "/organisation" : "/profil";
+  if (step) return <CodeStep email={form.email} type="signup" to={next} onBack={() => setStep(false)} />;
 
   const submit = (e) => {
     e.preventDefault();
     act(async () => {
-      const { email, password, confirm, name, phone, city, country } = form;
+      const { email, password, confirm, name, phone, city, country, id_nat, rccm, tax_number, province, postal_code } = form;
       if (password !== confirm) throw new Error("Les deux mots de passe sont différents.");
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { data: { display_name: name, phone, city, country, account_type: type }, emailRedirectTo: back("/profil") },
+        options: { data: { display_name: name, phone, city, country, account_type: type, ...(type === "organisation" && { id_nat, rccm, tax_number, province, postal_code }) }, emailRedirectTo: back(next) },
       });
       if (error) throw error;
       // Supabase ne signale pas un compte existant : il renvoie un utilisateur sans identité.
       if (data.user && !data.user.identities?.length) throw new Error("User already registered");
-      if (data.session) navigate("/profil");
+      if (data.session) navigate(next);
       else setStep(true);
     });
   };
@@ -238,6 +245,12 @@ export function Register() {
           </Field>
           <Field label="Ville" icon={MapPin}><input {...bind("city")} required maxLength={80} /></Field>
         </div>
+        {type === "organisation" && (
+          <>
+            <OrgFields values={form} onChange={setOrg} />
+            <p className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700">Après l'inscription, envoyez vos documents. La vérification prend jusqu'à 48 heures ; votre profil reste privé en attendant.</p>
+          </>
+        )}
         <Password {...bind("password")} meter required minLength={8} autoComplete="new-password" />
         <Password label="Confirmer le mot de passe" {...bind("confirm")} required minLength={8} autoComplete="new-password" />
         <label className="flex gap-2 text-xs text-neutral-600"><input type="checkbox" required className="accent-emerald-600" /> <span>J'accepte les <Link to="/confidentialite" className={link}>conditions et la politique de confidentialité</Link>.</span></label>
