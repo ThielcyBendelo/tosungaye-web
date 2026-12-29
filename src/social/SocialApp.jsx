@@ -17,7 +17,9 @@ import Explore from "./Explore";
 import Reels from "./Reels";
 import Stories from "./Stories";
 import useInbox from "./useInbox";
-import { SideNav, RightRail } from "./Desktop";
+import { SideNav } from "./Desktop";
+import HomeDesktop from "./HomeDesktop";
+import useDesktop from "./useDesktop";
 
 const FILTERS = { all: "Pour vous", following: "Suivi(e)s", favorites: "Favoris" };
 
@@ -44,6 +46,9 @@ export default function SocialApp() {
   const isReels = pathname === "/reels";
   // Seul l'accueil garde la barre du haut ; les autres écrans ont la leur.
   const isHome = pathname === "/";
+  const desktop = useDesktop();
+  // Sur grand écran, tout sauf les reels occupe la largeur à côté du menu.
+  const width = isReels ? "max-w-xl" : `${isProfile ? "max-w-3xl" : "max-w-xl"} lg:max-w-none`;
   const inbox = useInbox(social.remote && social.signedIn ? social.me.id : null);
   const { unread } = inbox;
   const [supported, setSupported] = useState(null);
@@ -56,6 +61,7 @@ export default function SocialApp() {
     : true
   );
   const shared = { social, onSupport: setSupported };
+  const emptyFeed = filter === "following" ? "Suivez des comptes dans la recherche pour voir leurs publications ici." : filter === "favorites" ? "Ajoutez des comptes à vos favoris avec le menu d'une publication." : "Aucune publication.";
 
   const navClass = ({ isActive }) => `relative flex-1 flex justify-center py-3 ${isActive ? "text-emerald-600" : "text-neutral-800"}`;
 
@@ -95,29 +101,24 @@ export default function SocialApp() {
         </div>
       </header>
 
-      <main className={`mx-auto bg-surface sm:bg-transparent ${isReels ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0" : "pb-20 lg:pb-8 sm:pt-4"} ${isProfile ? "max-w-3xl" : isHome ? "max-w-xl lg:max-w-[30rem]" : "max-w-xl"}`}>
-        {pathname === "/" && (
-          <div className="hidden lg:flex gap-2 pb-3">
-            {Object.entries(FILTERS).map(([key, label]) => (
-              <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key} className={`px-4 py-2 rounded-full text-sm font-bold ${filter === key ? "bg-neutral-900 text-surface" : "bg-surface border border-neutral-200"}`}>{label}</button>
-            ))}
-          </div>
-        )}
+      <main className={`mx-auto bg-surface sm:bg-transparent ${isReels ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0" : `pb-20 lg:pb-0 sm:pt-4 lg:pt-0 lg:min-h-dvh ${isHome ? "" : "lg:bg-surface"}`} ${width}`}>
         {(isHome || isProfile) && social.remote && social.signedIn && social.me.type === "organisation" && <OrgBanner key={social.me.id} uid={social.me.id} />}
         <Routes>
           <Route
             path="/"
-            element={
+            element={desktop ? (
+              <HomeDesktop
+                {...shared}
+                posts={feed} filters={FILTERS} filter={filter} onFilter={setFilter}
+                onCreate={setCreating} onNotifications={openNotifications} empty={emptyFeed}
+              />
+            ) : (
               <>
                 <Stories social={social} />
-                {filter !== "all" && <p className="lg:hidden px-3 py-2 text-xs font-bold text-neutral-500">{FILTERS[filter]}</p>}
-                <Posts
-                  {...shared}
-                  posts={feed}
-                  empty={filter === "following" ? "Suivez des comptes dans la recherche pour voir leurs publications ici." : filter === "favorites" ? "Ajoutez des comptes à vos favoris avec le menu d'une publication." : "Aucune publication."}
-                />
+                {filter !== "all" && <p className="px-3 py-2 text-xs font-bold text-neutral-500">{FILTERS[filter]}</p>}
+                <Posts {...shared} posts={feed} empty={emptyFeed} />
               </>
-            }
+            )}
           />
           <Route path="/reels" element={<Reels {...shared} onCreate={setCreating} />} />
           <Route path="/messages" element={<Messages social={social} inbox={inbox} />} />
@@ -127,8 +128,6 @@ export default function SocialApp() {
         </Routes>
       </main>
       </div>
-      {isHome && <RightRail {...shared} />}
-
       <nav aria-label="Menu principal" className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-neutral-200 pb-[env(safe-area-inset-bottom)]">
         <div className="max-w-xl mx-auto flex">
           {LINKS.map(([to, icon, label]) => {

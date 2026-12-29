@@ -7,7 +7,7 @@ import Avatar from "./Avatar";
 
 const money = (value, currency) => `${value.toLocaleString("fr-FR")} ${currency}`;
 
-export default function PostCard({ post, social, onSupport }) {
+export default function PostCard({ post, social, onSupport, compact }) {
   const navigate = useNavigate();
   const videoRef = useRef(null);
   const [panel, setPanel] = useState(null); // "comments" | "share" | "options"
@@ -23,7 +23,7 @@ export default function PostCard({ post, social, onSupport }) {
   const action = "flex items-center gap-1.5 min-h-11 px-1.5 text-xs font-bold";
 
   return (
-    <article className="anim-page bg-surface border-b-4 sm:border border-neutral-200 sm:rounded-2xl sm:mb-4 overflow-hidden">
+    <article className="anim-page flex flex-col bg-surface border-b-4 sm:border border-neutral-200 sm:rounded-2xl sm:mb-4 overflow-hidden">
       <header className="flex items-center gap-3 px-3 py-2">
         <Link to={`/profil/${author.id}`} className="flex items-center gap-3 flex-1 min-w-0">
           <Avatar account={author} />
@@ -41,7 +41,7 @@ export default function PostCard({ post, social, onSupport }) {
         </button>
       </header>
 
-      <div className="relative bg-black aspect-square sm:aspect-[4/3] lg:aspect-[16/10]">
+      <div className="relative min-h-0 shrink-0 overflow-hidden bg-black aspect-square sm:aspect-[4/3] lg:aspect-[16/10]">
         {post.media.type === "video" ? (
           <video
             ref={videoRef}
@@ -88,10 +88,10 @@ export default function PostCard({ post, social, onSupport }) {
         </button>
       </div>
 
-      <div className="px-3 pb-3 space-y-2">
-        <h3 className="font-bold text-sm leading-snug">{campaign.title}</h3>
-        <p className="text-xs text-neutral-600">{post.caption}</p>
-        <div className="h-2 rounded-full bg-neutral-100 overflow-hidden" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+      <div className="flex flex-1 flex-col gap-2 px-3 pb-3">
+        <h3 className={`font-bold text-sm leading-snug ${compact ? "line-clamp-2" : ""}`}>{campaign.title}</h3>
+        <p className={`text-xs text-neutral-600 ${compact ? "line-clamp-2" : ""}`}>{post.caption}</p>
+        <div className={`h-2 shrink-0 rounded-full bg-neutral-100 overflow-hidden ${compact ? "mt-auto" : ""}`} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full bg-emerald-600" style={{ width: `${progress}%` }} />
         </div>
         <p className="flex justify-between text-xs">

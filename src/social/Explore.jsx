@@ -68,7 +68,7 @@ export default function Explore({ social, onSupport }) {
         </div>
       ))}
 
-      <Grid posts={results} views={social.views} onOpen={setOpened} onSupport={onSupport} empty={q || category ? "Aucune cause trouvée." : "Rien à découvrir pour le moment."} />
+      <Grid wide posts={results} views={social.views} onOpen={setOpened} onSupport={onSupport} empty={q || category ? "Aucune cause trouvée." : "Rien à découvrir pour le moment."} />
 
       {saved && (
         <Sheet title="Enregistrées" onClose={() => setSaved(false)}>

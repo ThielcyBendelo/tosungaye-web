@@ -56,7 +56,7 @@ function Thread({ header, intro, messages, uid, account, seen, color = "bg-blue-
           const sticker = !m.media_path && STICKER.test(m.body);
           return (
             <Fragment key={m.id}>
-              <div className={`anim-page flex max-w-[80%] flex-col ${mine ? "self-end items-end" : "self-start items-start"}`}>
+              <div className={`anim-page flex max-w-[80%] lg:max-w-[60%] flex-col ${mine ? "self-end items-end" : "self-start items-start"}`}>
                 {!mine && account && <span className="px-2 text-[10px] text-neutral-500">{account(m.sender_id)?.handle || "compte"}</span>}
                 {m.story_reply && <span className="px-2 text-[10px] text-neutral-500">{mine ? "Vous avez répondu à sa story" : "a répondu à votre story"}</span>}
                 {m.media_path && <Media path={m.media_path} type={m.media_type} />}

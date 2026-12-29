@@ -3,10 +3,10 @@ import { Eye, Images, Play } from "lucide-react";
 
 const compact = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
 
-export default function Grid({ posts, onOpen, onSupport, empty, views = {} }) {
+export default function Grid({ posts, onOpen, onSupport, empty, views = {}, wide }) {
   if (!posts.length) return <p className="px-6 py-16 text-center text-sm text-neutral-500">{empty}</p>;
   return (
-    <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+    <div className={`grid grid-cols-3 gap-0.5 sm:gap-1 ${wide ? "lg:grid-cols-4 xl:grid-cols-5" : ""}`}>
       {posts.map((p) => (
         <div key={p.id} className="relative aspect-square bg-black">
           <button type="button" onClick={() => onOpen(p)} aria-label={p.campaign.title} className="w-full h-full">

@@ -50,7 +50,7 @@ export default function Profile({ social, onSupport, onCreate }) {
   const suggestions = social.others.filter((a) => a.id !== account.id && !social.follows[a.id] && !social.dismissed[a.id]);
 
   return (
-    <div className="bg-surface lg:rounded-2xl lg:border border-neutral-200">
+    <div className="bg-surface">
       <div className="flex items-center gap-1 px-2 h-12 border-b border-neutral-200">
         {mine && (
           <button type="button" onClick={() => onCreate("menu")} aria-label="Créer" className="p-2"><Plus size={24} /></button>
@@ -161,7 +161,7 @@ export default function Profile({ social, onSupport, onCreate }) {
       {mine && (tab === "saved" || tab === "reposts") && <p className="px-4 py-2 text-xs font-bold text-neutral-500">{tab === "saved" ? "Contenu enregistré" : "Mes republications"}</p>}
 
       {visible ? (
-        <Grid posts={list} onOpen={setOpened} onSupport={onSupport} empty={empty} />
+        <Grid wide posts={list} onOpen={setOpened} onSupport={onSupport} empty={empty} />
       ) : (
         <p className="px-6 py-16 text-center text-sm text-neutral-500">Ce compte est privé. Ses publications sont visibles après acceptation de votre demande.</p>
       )}
