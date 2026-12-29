@@ -50,13 +50,24 @@ export const About = () => (
 );
 
 export const Privacy = () => (
-  <Page narrow title="Confidentialité et conditions" intro="Résumé des règles appliquées par l'application. Faites-le relire par un juriste avant l'ouverture au public.">
+  <Page narrow title="Politique de confidentialité" intro="Tosunga Ye est une plateforme d'entraide et de financement participatif en République démocratique du Congo. Cette page explique quelles données nous traitons et pourquoi.">
     <Cards items={[
-      ["Données collectées", "Compte (nom, e-mail, ville), publications, dossiers de demande et dons."],
-      ["Données privées", "Les téléphones et justificatifs ne sont pas affichés publiquement. Seuls leur auteur et l'équipe de vérification y ont accès."],
-      ["Contenus publiés", "Les photos et vidéos publiées sont accessibles à toute personne disposant de leur lien."],
-      ["Vos droits", "Vous pouvez demander la correction ou la suppression de vos données avec le formulaire de contact."],
+      ["Données du compte", "Nom, adresse e-mail, mot de passe (enregistré sous forme chiffrée par notre service d'authentification), et si vous les donnez : téléphone, ville, photo, biographie et liens."],
+      ["Connexion avec Google", "Si vous choisissez « Continuer avec Google », nous recevons votre nom, votre adresse e-mail et l'adresse de votre photo de profil. Ils servent uniquement à créer votre compte et à vous connecter. Nous n'accédons ni à vos e-mails, ni à vos contacts, ni à vos fichiers, et ces données ne sont ni vendues ni utilisées pour de la publicité."],
+      ["Ce que vous publiez", "Publications, photos, vidéos, stories, commentaires, réactions et abonnements. Les photos et vidéos publiées sont accessibles à toute personne disposant de leur lien."],
+      ["Messagerie et appels", "Les messages et fichiers envoyés sont conservés pour vous être affichés, ainsi qu'à vos correspondants. Ils ne sont pas chiffrés de bout en bout. Le son et l'image des appels ne sont pas enregistrés ; les appareils échangent leurs adresses réseau pour se connecter."],
+      ["Causes et organisations", "Dossiers de demande, justificatifs et, pour les organisations, numéros d'identification et documents officiels. Ils sont lisibles par leur auteur et par l'équipe de vérification."],
+      ["Dons", "Nom, numéro Mobile Money, montant et état du paiement. Les informations nécessaires au paiement sont transmises à notre prestataire Moko Afrika et à l'opérateur."],
+      ["Pourquoi ces données", "Faire fonctionner votre compte, vérifier les causes et les organisations, traiter les dons, prévenir la fraude et répondre à vos demandes. Nous ne vendons pas vos données."],
+      ["Prestataires techniques", "Supabase (base de données et comptes), Netlify (site), Render (serveur de paiement), Moko Afrika (paiements) et Google (connexion facultative et mise en relation des appels)."],
+      ["Stockage sur votre appareil", "Le navigateur garde votre session et vos préférences (thème, classement des discussions). Nous n'utilisons pas de traceurs publicitaires."],
+      ["Conservation et sécurité", "Les données sont conservées tant que votre compte existe ; les traces des dons et des vérifications peuvent être gardées plus longtemps pour la comptabilité et la lutte contre la fraude. La connexion est sécurisée et l'accès aux données est limité selon le rôle."],
+      ["Vos droits", "Vous pouvez demander à consulter, corriger ou supprimer vos données et votre compte avec le formulaire de la page Contact."],
     ]} />
+    <p className="mt-4 flex gap-4 text-sm font-semibold text-emerald-700">
+      <Link to="/contact" className="underline">Nous contacter</Link>
+      <Link to="/conditions" className="underline">Conditions d'utilisation</Link>
+    </p>
   </Page>
 );
 

@@ -33,6 +33,11 @@ export function SideNav({ links, unread, social, onCreate, onNotifications }) {
       <ThemeButton className={item} showLabel />
       <Link to="/cagnottes" className={`${item} mt-auto`}><HandHeart size={24} /> Toutes les causes</Link>
       <Link to="/demander-aide" className={item}><LifeBuoy size={24} /> Demander de l'aide</Link>
+      <p className="flex flex-wrap gap-x-3 px-3 pt-1 text-[11px] text-neutral-500">
+        <Link to="/a-propos" className="hover:underline">À propos</Link>
+        <Link to="/confidentialite" className="hover:underline">Confidentialité</Link>
+        <Link to="/conditions" className="hover:underline">Conditions</Link>
+      </p>
     </aside>
   );
 }
