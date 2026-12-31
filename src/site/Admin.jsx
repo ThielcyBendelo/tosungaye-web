@@ -217,7 +217,7 @@ const ROLES = { admin: "Administrateur", verifier: "Vérificateur" };
 const COLLAPSED = "ty_menu_replie";
 
 const Badge = ({ value, className = "" }) =>
-  value > 0 ? <span className={`min-w-5 rounded-full bg-red-500 px-1.5 text-center text-[11px] font-bold leading-5 text-white ${className}`}>{value > 99 ? "99+" : value}</span> : null;
+  value > 0 ? <span className={`min-w-5 rounded-full bg-red-500 px-1.5 text-center text-xs font-bold leading-5 text-white ${className}`}>{value > 99 ? "99+" : value}</span> : null;
 
 const load = async (uid) => {
   const [role, me, overview, extra] = await Promise.all([
@@ -274,7 +274,7 @@ function Dashboard({ role, me, counts, reload }) {
             const Icon = t.icon;
             return (
               <div key={key}>
-                {t.group !== tabs[i - 1]?.[1].group && (collapsed ? <hr className="my-2 border-neutral-200" /> : <p className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-wide text-neutral-500">{t.group}</p>)}
+                {t.group !== tabs[i - 1]?.[1].group && (collapsed ? <hr className="my-2 border-neutral-200" /> : <p className="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-neutral-500">{t.group}</p>)}
                 <button type="button" title={t.label} aria-label={t.label} aria-current={tab === key ? "page" : undefined} onClick={() => go(key)} className={`${item} relative ${collapsed ? "justify-center" : ""} ${tab === key ? "bg-emerald-600 text-white" : "text-neutral-600 hover:bg-neutral-100"}`}>
                   <Icon size={19} className="shrink-0" />
                   {!collapsed && <span className="flex-1 text-left">{t.label}</span>}
@@ -292,7 +292,7 @@ function Dashboard({ role, me, counts, reload }) {
       <div className={`flex min-h-dvh flex-col transition-[padding] print:!pl-0 ${collapsed ? "lg:pl-[72px]" : "lg:pl-64"}`}>
         <header className="sticky top-0 z-30 flex h-16 items-center gap-1 border-b border-neutral-200 bg-surface/90 px-3 backdrop-blur sm:px-6 print:hidden">
           <div className="mr-auto min-w-0">
-            <p className="text-[11px] text-neutral-500">Administration</p>
+            <p className="text-xs text-neutral-500">Administration</p>
             <h1 className="truncate text-lg font-bold leading-tight">{TABS[tab].label}</h1>
           </div>
           <button type="button" onClick={refresh} aria-label="Actualiser" title="Actualiser" className="rounded-lg p-2 hover:bg-neutral-100"><RefreshCw size={19} /></button>
@@ -348,13 +348,13 @@ function Dashboard({ role, me, counts, reload }) {
         {bottom.map((key) => {
           const Icon = TABS[key].icon;
           return (
-            <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => go(key)} className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${tab === key ? "text-emerald-600" : "text-neutral-600"}`}>
+            <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => go(key)} className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${tab === key ? "text-emerald-600" : "text-neutral-600"}`}>
               <Icon size={21} /> {TABS[key].short || TABS[key].label}
               <Badge value={counts[TABS[key].badge]} className="absolute left-1/2 top-0.5 ml-1" />
             </button>
           );
         })}
-        <button type="button" onClick={() => setMenu("more")} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${bottom.includes(tab) ? "text-neutral-600" : "text-emerald-600"}`}>
+        <button type="button" onClick={() => setMenu("more")} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${bottom.includes(tab) ? "text-neutral-600" : "text-emerald-600"}`}>
           <MoreHorizontal size={21} /> Plus
         </button>
       </nav>

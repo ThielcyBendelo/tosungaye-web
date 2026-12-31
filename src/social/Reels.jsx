@@ -6,7 +6,7 @@ import Avatar from "./Avatar";
 import FollowButton from "./FollowButton";
 import PostSheet from "./PostSheets";
 
-const round = "flex flex-col items-center gap-0.5 text-[11px] font-bold drop-shadow";
+const round = "flex flex-col items-center gap-0.5 text-xs font-bold drop-shadow";
 
 const likedBy = (handles) =>
   handles.length > 1 ? `Aimé par ${handles[0]} et ${handles.length - 1} autre(s) ami(e)s` : `Aimé par ${handles[0]}`;
@@ -92,11 +92,11 @@ function Reel({ post, social, muted, onMuted, onSupport }) {
           <strong className="block text-sm">{campaign.title}</strong>
           {post.caption}
         </button>
-        {friends?.length > 0 && <p className="text-[11px] text-white/80">{likedBy(friends)}</p>}
+        {friends?.length > 0 && <p className="text-xs text-white/80">{likedBy(friends)}</p>}
         <button type="button" disabled={!campaign.verified} onClick={() => onSupport(campaign)} className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 disabled:bg-white/20 text-sm font-bold">
           <HeartHandshake size={18} /> Soutenir la cause
         </button>
-        {!campaign.verified && <p className="text-center text-[11px] text-amber-300">Dons ouverts après vérification du dossier.</p>}
+        {!campaign.verified && <p className="text-center text-xs text-amber-300">Dons ouverts après vérification du dossier.</p>}
       </div>
 
       {panel && (

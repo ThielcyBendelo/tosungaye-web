@@ -205,7 +205,7 @@ export default function Stories({ social }) {
       <span className={`rounded-full p-[3px] ${!group.stories.length ? "bg-neutral-200" : group.unseen ? "bg-gradient-to-tr from-amber-400 via-orange-500 to-pink-500" : "bg-neutral-300"}`}>
         <span className="block rounded-full bg-surface p-[2px]"><Avatar account={group.account} size="w-14 h-14 text-lg" /></span>
       </span>
-      <span className={`w-full truncate text-center text-[11px] ${group.unseen ? "font-semibold" : "text-neutral-500"}`}>{label}</span>
+      <span className={`w-full truncate text-center text-xs ${group.unseen ? "font-semibold" : "text-neutral-500"}`}>{label}</span>
     </span>
   );
   const open = (group) => setViewing({ groups, start: groups.indexOf(group) });

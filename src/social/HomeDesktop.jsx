@@ -8,6 +8,7 @@ import Avatar from "./Avatar";
 import FollowButton from "./FollowButton";
 import PostCard from "./PostCard";
 import Stories from "./Stories";
+import Welcome from "./Welcome";
 
 const anchor = (category) => `rangee-${category.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}`;
 const round = "rounded-full border border-neutral-200 bg-surface p-2 hover:bg-neutral-100";
@@ -60,6 +61,8 @@ export default function HomeDesktop({ social, posts, onSupport, filters, filter,
         <button type="button" onClick={() => onCreate("menu")} className="flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700"><Plus size={18} /> Créer</button>
         <Link to="/profil" aria-label="Mon profil" className="shrink-0"><Avatar account={social.me} /></Link>
       </nav>
+
+      {!social.signedIn && <Welcome />}
 
       <div className="px-6 pt-4"><Stories social={social} /></div>
 

@@ -212,7 +212,7 @@ function SavedAccounts({ social, onClose }) {
         {social.signedIn && (
           <button type="button" className={`${primary} !bg-neutral-100 !text-red-600`} onClick={() => { social.signOut(); onClose(); }}>Se déconnecter</button>
         )}
-        <p className="text-[11px] text-neutral-500">Les comptes listés restent connectés sur cet appareil. Sur un téléphone partagé, déconnectez-vous après usage.</p>
+        <p className="text-xs text-neutral-500">Les comptes listés restent connectés sur cet appareil. Sur un téléphone partagé, déconnectez-vous après usage.</p>
       </div>
     </>
   );
@@ -285,7 +285,7 @@ function Updates({ social }) {
       {(social.updates[social.me.id] || []).map((u) => (
         <p key={u.at} className="py-2 border-b border-neutral-100 text-sm">
           {u.text}
-          <span className="block text-[11px] text-neutral-500">{new Date(u.at).toLocaleString("fr-FR")}</span>
+          <span className="block text-xs text-neutral-500">{new Date(u.at).toLocaleString("fr-FR")}</span>
         </p>
       ))}
     </>

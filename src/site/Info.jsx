@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { day, explain, money, run, useQuery } from "./api";
+import Photo from "../social/Photo";
 import { button, card, Empty, Field, input, Loaded, Page } from "./ui";
 
 const ICONS = [FileText, ShieldCheck, HandHeart, Eye];
@@ -24,7 +25,7 @@ const Cards = ({ items }) => (
 );
 
 export const HowItWorks = () => (
-  <Page title="Comment ça marche" intro="De la demande au soutien, en quatre étapes.">
+  <Page title="Comment ça marche" intro="Quatre étapes simples, de votre demande d'aide au premier soutien reçu.">
     <Cards items={[
       ["1. Déposer un dossier", "Créez un compte, racontez la situation, fixez un objectif en USD ou CDF et joignez un justificatif."],
       ["2. Vérification", "L'équipe examine le dossier et le justificatif. Une cause n'est publiée qu'après acceptation."],
@@ -75,7 +76,7 @@ export function Transparency() {
   const stats = useQuery(() => supabase.rpc("site_stats").single());
   const donations = useQuery(() => supabase.rpc("recent_donations"));
   return (
-    <Page title="Transparence" intro="Ces chiffres sont calculés à partir des données réelles de la plateforme.">
+    <Page title="Transparence" intro="Suivez les causes et les dons : ces chiffres viennent directement des données de la plateforme.">
       <Loaded query={stats}>
         {(s) => (
           <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -126,7 +127,7 @@ export function Contact() {
     }
   };
   return (
-    <Page narrow title="Nous contacter" intro="Une question, un partenariat, un signalement ? Écrivez à l'équipe.">
+    <Page narrow title="Parlons-en" intro="Une question, un partenariat ou un signalement ? Écrivez à l'équipe Tosunga Ye.">
       {state.sent ? <Empty>Message envoyé. L'équipe vous répondra par e-mail.</Empty> : (
         <form onSubmit={submit} className={`${card} p-4 sm:p-6 space-y-3`}>
           <Field label="Nom" icon={User}><input {...bind("name")} required maxLength={120} autoComplete="name" /></Field>
@@ -145,13 +146,13 @@ export function Contact() {
 export function News() {
   const query = useQuery(() => supabase.from("blog_posts").select("id,title,category,body,image_url,created_at").order("created_at", { ascending: false }).limit(50));
   return (
-    <Page title="Actualités" intro="Nouvelles de la plateforme et des causes soutenues.">
+    <Page title="Actualités" intro="Les nouvelles de la plateforme et des causes que vous soutenez.">
       <Loaded query={query} empty="Aucune actualité publiée pour le moment.">
         {(rows) => (
           <div className="space-y-4 max-w-2xl">
             {rows.map((p) => (
               <article key={p.id} className={`${card} overflow-hidden`}>
-                {p.image_url && <img src={p.image_url} alt="" loading="lazy" className="w-full max-h-80 object-cover" />}
+                {p.image_url && <Photo src={p.image_url} className="aspect-video w-full" />}
                 <div className="p-5">
                   <p className="text-xs text-neutral-500">{p.category && `${p.category} · `}{day(p.created_at)}</p>
                   <h2 className="mt-1 text-lg font-bold">{p.title}</h2>

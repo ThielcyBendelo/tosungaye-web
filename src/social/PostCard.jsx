@@ -4,6 +4,7 @@ import { Bookmark, Heart, HeartHandshake, Lock, Menu, MessageCircle, Repeat2, Ro
 import PostSheet from "./PostSheets";
 import Gallery from "./Gallery";
 import Avatar from "./Avatar";
+import Photo from "./Photo";
 
 const money = (value, currency) => `${value.toLocaleString("fr-FR")} ${currency}`;
 
@@ -33,7 +34,7 @@ export default function PostCard({ post, social, onSupport, compact }) {
               {author.verified && <ShieldCheck size={14} className="shrink-0 text-emerald-600" aria-label="Compte vérifié" />}
               {author.isPrivate && <Lock size={12} className="shrink-0" aria-label="Compte privé" />}
             </span>
-            <span className="block text-[11px] text-neutral-500">{campaign.city} · {campaign.category}</span>
+            <span className="block text-xs text-neutral-500">{campaign.city} · {campaign.category}</span>
           </span>
         </Link>
         <button type="button" onClick={() => setPanel("options")} aria-label="Options" className="p-2.5">
@@ -56,7 +57,7 @@ export default function PostCard({ post, social, onSupport, compact }) {
         ) : post.media.urls?.length > 1 ? (
           <Gallery urls={post.media.urls} alt={campaign.title} />
         ) : (
-          <img src={post.media.url} alt={campaign.title} loading="lazy" className="w-full h-full object-cover" />
+          <Photo src={post.media.url} alt={campaign.title} />
         )}
         {ended && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70">
@@ -89,12 +90,12 @@ export default function PostCard({ post, social, onSupport, compact }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-3 pb-3">
-        <h3 className={`font-bold text-sm leading-snug ${compact ? "line-clamp-2" : ""}`}>{campaign.title}</h3>
-        <p className={`text-xs text-neutral-600 ${compact ? "line-clamp-2" : ""}`}>{post.caption}</p>
-        <div className={`h-2 shrink-0 rounded-full bg-neutral-100 overflow-hidden ${compact ? "mt-auto" : ""}`} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+        <h3 className={`font-extrabold text-base leading-snug ${compact ? "line-clamp-2" : ""}`}>{campaign.title}</h3>
+        <p className={`text-sm text-neutral-700 ${compact ? "line-clamp-2" : ""}`}>{post.caption}</p>
+        <div className={`h-2.5 shrink-0 rounded-full bg-neutral-200 overflow-hidden ${compact ? "mt-auto" : ""}`} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full bg-emerald-600" style={{ width: `${progress}%` }} />
         </div>
-        <p className="flex justify-between text-xs">
+        <p className="flex justify-between gap-2 text-sm">
           <span>
             <strong>{money(campaign.currentAmount, campaign.currency)}</strong> sur {money(campaign.targetAmount, campaign.currency)}
           </span>
@@ -104,11 +105,11 @@ export default function PostCard({ post, social, onSupport, compact }) {
           type="button"
           disabled={!campaign.verified}
           onClick={() => onSupport(campaign)}
-          className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-neutral-300 disabled:text-neutral-600 text-white text-sm font-bold"
+          className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-neutral-200 disabled:text-neutral-700 text-white text-sm font-bold"
         >
           <HeartHandshake size={18} /> Soutenir la cause
         </button>
-        {!campaign.verified && <p className="text-[11px] text-amber-700 text-center">Dons ouverts après vérification du dossier.</p>}
+        {!campaign.verified && <p className="text-xs text-amber-700 text-center">Dons ouverts après vérification du dossier.</p>}
         {!campaign.verified && social.isStaff && (
           <Link to="/admin?tab=causes" className="block rounded-xl border border-emerald-600 py-2.5 text-center text-xs font-bold text-emerald-700">Examiner ce dossier</Link>
         )}

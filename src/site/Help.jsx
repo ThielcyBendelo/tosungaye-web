@@ -18,7 +18,7 @@ export function Faq() {
   const [search, setSearch] = useState("");
   const list = QUESTIONS.filter((q) => q.join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return (
-    <Page narrow title="Centre d'aide" intro="Les réponses aux questions les plus fréquentes.">
+    <Page narrow title="Comment pouvons-nous vous aider ?" intro="Les réponses aux questions les plus fréquentes sur les causes, les dons et votre compte.">
       <label className="relative mb-4 block">
         <Search size={17} className="absolute left-3.5 top-3 text-neutral-400" />
         <input type="search" className={`${input} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher" aria-label="Rechercher dans l'aide" />

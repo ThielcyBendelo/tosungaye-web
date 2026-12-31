@@ -72,7 +72,7 @@ export default function Profile({ social, onSupport, onCreate }) {
       <div className="px-4 pt-8 flex items-center gap-5 sm:gap-10">
         <div className="relative shrink-0">
           {(mine || isFresh(note)) && (
-            <button type="button" disabled={!mine} onClick={() => setSheet("note")} className="absolute -top-6 left-0 max-w-32 truncate bg-surface border border-neutral-200 shadow rounded-full px-2.5 py-1 text-[11px] text-neutral-600">
+            <button type="button" disabled={!mine} onClick={() => setSheet("note")} className="absolute -top-6 left-0 max-w-32 truncate bg-surface border border-neutral-200 shadow rounded-full px-2.5 py-1 text-xs text-neutral-600">
               {isFresh(note) ? note.text : "Note..."}
             </button>
           )}
@@ -139,7 +139,7 @@ export default function Profile({ social, onSupport, onCreate }) {
                 <Link to={`/profil/${a.id}`} className="flex flex-col items-center gap-1 w-full">
                   <Avatar account={a} size="w-16 h-16 text-xl" />
                   <span className="w-full truncate text-xs font-bold">{a.name}</span>
-                  <span className="text-[11px] text-neutral-500">{a.city}</span>
+                  <span className="text-xs text-neutral-500">{a.city}</span>
                 </Link>
                 <FollowButton id={a.id} social={social} className="w-full" />
               </div>

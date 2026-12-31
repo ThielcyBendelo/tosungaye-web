@@ -52,11 +52,11 @@ function Row({ avatar, name, preview, date, unread, seen, checked, onClick }) {
         <span className="min-w-0 flex-1 pl-1">
           <span className="flex items-baseline gap-2">
             <span className={`flex-1 truncate text-sm ${unread ? "font-extrabold" : "font-semibold"}`}>{name}</span>
-            <span className={`shrink-0 text-[11px] ${unread ? "font-bold" : "text-neutral-500"}`}>{date}</span>
+            <span className={`shrink-0 text-xs ${unread ? "font-bold" : "text-neutral-500"}`}>{date}</span>
           </span>
           <span className="flex items-center gap-2">
             <span className={`flex-1 truncate text-xs ${unread ? "font-bold" : "text-neutral-500"}`}>{preview}</span>
-            {seen && <span title={`Vu par ${seen.name}`}><Avatar account={seen} size="w-4 h-4 text-[9px]" /></span>}
+            {seen && <span title={`Vu par ${seen.name}`}><Avatar account={seen} size="w-4 h-4 text-[10px]" /></span>}
           </span>
         </span>
       </button>
@@ -209,15 +209,15 @@ function Inbox({ social, inbox }) {
           <>
             <div className="flex items-end gap-3 overflow-x-auto px-3 py-3">
               <button type="button" onClick={() => setSheet("note")} className="flex w-[72px] shrink-0 flex-col items-center gap-1">
-                <span className="line-clamp-2 max-w-full rounded-xl border border-neutral-200 bg-surface px-1.5 py-1 text-center text-[10px] leading-tight text-neutral-600 shadow-sm">{isFresh(social.notes[uid]) ? social.notes[uid].text : "Publier une note"}</span>
+                <span className="line-clamp-2 max-w-full rounded-xl border border-neutral-200 bg-surface px-1.5 py-1 text-center text-[11px] leading-tight text-neutral-600 shadow-sm">{isFresh(social.notes[uid]) ? social.notes[uid].text : "Publier une note"}</span>
                 <Avatar account={social.me} size="w-14 h-14 text-lg" />
-                <span className="max-w-full truncate text-[11px] text-neutral-500">Votre note</span>
+                <span className="max-w-full truncate text-xs text-neutral-500">Votre note</span>
               </button>
               {circle.map((a) => (
                 <button key={a.id} type="button" onClick={() => openChat(a.id)} className="flex w-[72px] shrink-0 flex-col items-center gap-1">
-                  <span className={`line-clamp-2 max-w-full rounded-xl border px-1.5 py-1 text-center text-[10px] leading-tight ${isFresh(social.notes[a.id]) ? "border-neutral-200 bg-surface text-neutral-600 shadow-sm" : "border-transparent text-transparent"}`}>{isFresh(social.notes[a.id]) ? social.notes[a.id].text : "."}</span>
+                  <span className={`line-clamp-2 max-w-full rounded-xl border px-1.5 py-1 text-center text-[11px] leading-tight ${isFresh(social.notes[a.id]) ? "border-neutral-200 bg-surface text-neutral-600 shadow-sm" : "border-transparent text-transparent"}`}>{isFresh(social.notes[a.id]) ? social.notes[a.id].text : "."}</span>
                   <Presence account={a} seen={inbox.presence[a.id]} size="w-14 h-14 text-lg" />
-                  <span className="max-w-full truncate text-[11px] text-neutral-500">{a.handle}</span>
+                  <span className="max-w-full truncate text-xs text-neutral-500">{a.handle}</span>
                 </button>
               ))}
             </div>

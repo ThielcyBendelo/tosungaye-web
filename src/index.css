@@ -8,31 +8,31 @@
     color-scheme: light;
     --surface: 255 255 255;
     --n-50: 246 247 249;
-    --n-100: 239 241 244;
-    --n-200: 227 230 235;
-    --n-300: 209 213 221;
-    --n-400: 150 157 170;
-    --n-500: 104 112 126;
-    --n-600: 75 82 95;
-    --n-700: 55 61 73;
-    --n-800: 33 38 48;
-    --n-900: 17 21 29;
+    --n-100: 238 240 243;
+    --n-200: 214 218 225;
+    --n-300: 188 193 203;
+    --n-400: 107 114 128;
+    --n-500: 82 90 104;
+    --n-600: 55 63 76;
+    --n-700: 39 45 57;
+    --n-800: 24 29 39;
+    --n-900: 10 12 18;
   }
 
   /* Thème sombre */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --surface: 21 25 34;
-    --n-50: 11 14 20;
-    --n-100: 30 36 48;
-    --n-200: 41 48 63;
-    --n-300: 58 66 84;
-    --n-400: 110 119 138;
-    --n-500: 143 152 170;
-    --n-600: 172 180 196;
-    --n-700: 201 207 219;
-    --n-800: 225 229 237;
-    --n-900: 242 244 248;
+    --surface: 0 0 0;
+    --n-50: 0 0 0;
+    --n-100: 28 31 38;
+    --n-200: 47 51 61;
+    --n-300: 66 72 86;
+    --n-400: 140 148 164;
+    --n-500: 170 178 194;
+    --n-600: 196 203 216;
+    --n-700: 218 223 233;
+    --n-800: 235 238 244;
+    --n-900: 250 250 252;
   }
 
   body {
@@ -64,6 +64,7 @@
 }
 
 /* Couleurs d'accent lisibles sur fond sombre */
+[data-theme="dark"] .text-emerald-600 { color: #34d399; }
 [data-theme="dark"] .bg-emerald-50 { background-color: rgb(6 78 59 / 0.35); }
 [data-theme="dark"] .text-emerald-700 { color: #34d399; }
 [data-theme="dark"] .bg-amber-50 { background-color: rgb(120 53 15 / 0.3); }
@@ -98,3 +99,7 @@
 
 /* Barre de progression d'une story */
 @keyframes story { from { width: 0; } to { width: 100%; } }
+
+/* Icônes plus épaisses, et encore plus pour la page en cours. */
+.lucide { stroke-width: 2.25; }
+[aria-current="page"] .lucide { stroke-width: 2.9; }

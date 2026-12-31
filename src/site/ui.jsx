@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { MapPin, ShieldCheck } from "lucide-react";
 import { money } from "./api";
 import Loader from "./Loader";
+import Photo from "../social/Photo";
 
 export const input = "w-full rounded-xl border border-neutral-300 bg-surface px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 export const button = "inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50";
@@ -11,9 +12,9 @@ export const card = "rounded-2xl border border-neutral-200 bg-surface";
 
 export const Page = ({ title, intro, narrow, children }) => (
   <div className={`anim-page mx-auto px-4 py-6 sm:py-10 ${narrow ? "max-w-xl" : "max-w-5xl"}`}>
-    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
+    <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">{title}</h1>
     <div className="mt-2 h-1 w-12 rounded-full bg-gradient-to-r from-emerald-600 to-teal-400" />
-    {intro && <p className="mt-3 text-sm sm:text-base text-neutral-600 max-w-2xl">{intro}</p>}
+    {intro && <p className="mt-3 text-base sm:text-lg text-neutral-700 max-w-2xl">{intro}</p>}
     <div className="mt-6">{children}</div>
   </div>
 );
@@ -63,13 +64,13 @@ export const Cover = ({ media, className }) => {
   if (!media) return null;
   return media.type === "video"
     ? <video src={media.url} muted playsInline preload="metadata" className={className} />
-    : <img src={media.url} alt="" loading="lazy" className={className} />;
+    : <Photo src={media.url} className={className} />;
 };
 
 export const CampaignTile = ({ campaign, onSupport }) => (
   <article className={`${card} hover-lift overflow-hidden flex flex-col`}>
-    <Link to={`/cagnottes/${campaign.id}`} className="block aspect-[16/9] bg-emerald-50">
-      <Cover media={campaign.media} className="h-full w-full object-cover" />
+    <Link to={`/cagnottes/${campaign.id}`} className="block aspect-[4/3] bg-emerald-50">
+      <Cover media={campaign.media} className="h-full w-full object-contain" />
     </Link>
     <div className="p-4 flex-1 flex flex-col gap-3">
       <p className="flex items-center gap-3 text-xs text-neutral-500">

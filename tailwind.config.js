@@ -4,7 +4,15 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
+      // Textes un peu plus grands que la base de Tailwind, pour la lecture sur téléphone.
+      fontSize: {
+        xs: ['0.8125rem', { lineHeight: '1.15rem' }],
+        sm: ['0.9375rem', { lineHeight: '1.4rem' }],
+        base: ['1.0625rem', { lineHeight: '1.6rem' }],
+      },
       colors: {
+        // Vert foncé : lisible en plein soleil, sur blanc comme sous du texte blanc.
+        emerald: { 600: '#047857', 700: '#065f46' },
         // Couleurs pilotées par le thème (voir index.css).
         surface: 'rgb(var(--surface) / <alpha-value>)',
         neutral: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [n, `rgb(var(--n-${n}) / <alpha-value>)`])),

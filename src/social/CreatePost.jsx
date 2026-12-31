@@ -110,7 +110,7 @@ export default function CreatePost({ kind, social, onKind, onClose, onPublished 
             <div className="relative overflow-hidden rounded-2xl bg-black">
               {isVideo ? <video src={previews[0]} controls className="max-h-64 w-full" /> : <img src={previews[0]} alt="Couverture" className="max-h-64 w-full object-contain" />}
               <button type="button" onClick={() => remove(0)} aria-label="Retirer le fichier" className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white"><X size={16} /></button>
-              {files.length > 1 && <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-white">Couverture</span>}
+              {files.length > 1 && <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-bold text-white">Couverture</span>}
             </div>
             {files.length > 1 && (
               <ul className="flex gap-2 overflow-x-auto pb-1">

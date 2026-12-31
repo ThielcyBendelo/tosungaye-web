@@ -15,7 +15,7 @@ export function CampaignList() {
   const q = search.trim().toLowerCase();
 
   return (
-    <Page title="Causes à soutenir" intro="Chaque cause affichée ici a été examinée par l'équipe Tosunga Ye.">
+    <Page title="Les causes à soutenir" intro="Santé, études, projets, communauté : chaque cause présentée ici a été examinée par l'équipe Tosunga Ye. Choisissez celle qui vous touche.">
       <input type="search" className={input} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher par titre ou ville" aria-label="Rechercher une cause" />
       <div className="my-4 flex gap-2 overflow-x-auto pb-1">
         {["", ...CATEGORIES].map((c) => (
@@ -62,7 +62,7 @@ export function CampaignDetail() {
           const c = toCampaign(row);
           return (
             <article className="anim-page space-y-5">
-              <Cover media={c.media} className="w-full max-h-96 rounded-2xl object-cover" />
+              <Cover media={c.media} className="aspect-[4/3] max-h-[32rem] w-full rounded-2xl object-contain" />
               <p className={`flex items-center gap-1.5 text-sm font-semibold ${c.verified ? "text-emerald-700" : "text-amber-700"}`}>
                 {c.verified ? <><ShieldCheck size={16} /> Cause vérifiée</> : <><Clock size={16} /> {c.status === "rejected" ? `Refusée${c.rejection_reason ? ` : ${c.rejection_reason}` : ""}` : "En attente de vérification"}</>}
               </p>

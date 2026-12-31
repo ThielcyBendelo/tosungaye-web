@@ -84,7 +84,7 @@ function GoogleButton({ state, act }) {
         </svg>
         Continuer avec Google
       </button>
-      <div className="flex items-center gap-3 text-[11px] uppercase text-neutral-500 before:h-px before:flex-1 before:bg-neutral-200 after:h-px after:flex-1 after:bg-neutral-200">ou par e-mail</div>
+      <div className="flex items-center gap-3 text-xs uppercase text-neutral-500 before:h-px before:flex-1 before:bg-neutral-200 after:h-px after:flex-1 after:bg-neutral-200">ou par e-mail</div>
     </>
   );
 }
@@ -223,7 +223,7 @@ export function Register() {
   };
 
   return (
-    <Shell icon={UserPlus} title="Créer un compte" intro="Pour publier, soutenir et suivre des causes." footer={<p>Déjà inscrit ? <Link className={link} to="/login">Se connecter</Link></p>}>
+    <Shell icon={UserPlus} title="Créer un compte" intro="Rejoignez la communauté : publiez votre cause, soutenez celles des autres et suivez leur avancement." footer={<p>Déjà inscrit ? <Link className={link} to="/login">Se connecter</Link></p>}>
       <GoogleButton state={state} act={act} />
       <form onSubmit={submit} className="space-y-3">
         <div role="group" aria-label="Type de compte" className="grid grid-cols-2 gap-2">

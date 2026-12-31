@@ -58,7 +58,7 @@ export function TimeChart({ title, rows, kind = "columns", format = fmt, action 
           ))}
         </div>
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-neutral-500"><span>{rows[0]?.label}</span><span>{rows.at(-1)?.label}</span></div>
+      <div className="mt-1 flex justify-between text-[11px] text-neutral-500"><span>{rows[0]?.label}</span><span>{rows.at(-1)?.label}</span></div>
       <Table rows={rows} format={format} />
     </Box>
   );

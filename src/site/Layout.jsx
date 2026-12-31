@@ -42,7 +42,7 @@ export default function Layout() {
         {TABS.map(([to, icon, label]) => {
           const Icon = icon;
           return (
-            <NavLink key={label} to={to} end={to === "/"} className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${isActive ? "text-emerald-600" : "text-neutral-600"}`}>
+            <NavLink key={label} to={to} end={to === "/"} className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? "text-emerald-600" : "text-neutral-600"}`}>
               <Icon size={21} /> {label}
             </NavLink>
           );

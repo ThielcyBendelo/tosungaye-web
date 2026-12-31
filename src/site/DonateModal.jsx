@@ -116,7 +116,7 @@ export default function DonateModal({ campaign, onClose }) {
                 ? "Nous n'avons pas encore de réponse. Ne payez pas une deuxième fois : le don sera compté dès sa confirmation."
                 : `Saisissez votre code PIN ${operatorName} pour valider ${money(payment.total, campaign.currency)}.`}</p>
               {status === "pending" && <span aria-hidden="true" className="mx-auto block h-8 w-8 animate-spin rounded-full border-[3px] border-neutral-200 border-t-emerald-600" />}
-              <p className="text-[11px] break-all">Référence : {payment.reference}</p>
+              <p className="text-xs break-all">Référence : {payment.reference}</p>
               <button type="button" className={`${ghost} w-full`} onClick={onClose}>Fermer</button>
             </Result>
           )
@@ -141,7 +141,7 @@ export default function DonateModal({ campaign, onClose }) {
                     ) : (
                       <>
                         <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${dot}`} />
-                        <span className="text-left leading-tight"><strong className="block text-sm">{label}</strong><span className="text-[11px] text-neutral-500">{company}</span></span>
+                        <span className="text-left leading-tight"><strong className="block text-sm">{label}</strong><span className="text-xs text-neutral-500">{company}</span></span>
                       </>
                     )}
                     {operator === key && <CheckCircle2 size={16} className="absolute -right-1.5 -top-1.5 rounded-full bg-surface text-emerald-600" />}
@@ -161,7 +161,7 @@ export default function DonateModal({ campaign, onClose }) {
             )}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
             <button type="submit" className={`${button} w-full`} disabled={busy || !campaign.verified}><ShieldCheck size={16} /> {busy ? "Envoi de la demande…" : fees ? `Payer ${money(fees.totalToPay, campaign.currency)}` : "Payer"}</button>
-            <p className="text-[11px] text-center text-neutral-500">Vous validez avec votre code PIN sur votre téléphone. Ne le saisissez jamais ici. Le don n'est compté qu'après confirmation.</p>
+            <p className="text-xs text-center text-neutral-500">Vous validez avec votre code PIN sur votre téléphone. Ne le saisissez jamais ici. Le don n'est compté qu'après confirmation.</p>
           </form>
         )}
       </div>

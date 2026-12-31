@@ -9,12 +9,12 @@ const ICONS = { light: Sun, dark: Moon, auto: Monitor };
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 const listeners = new Set();
 
-const read = () => (ORDER.includes(localStorage.getItem(KEY)) ? localStorage.getItem(KEY) : "auto");
+const read = () => (ORDER.includes(localStorage.getItem(KEY)) ? localStorage.getItem(KEY) : "light");
 const apply = () => {
   const choice = read();
   const dark = choice === "dark" || (choice === "auto" && media.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#151922" : "#059669");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#000000" : "#059669");
 };
 const subscribe = (listener) => {
   listeners.add(listener);

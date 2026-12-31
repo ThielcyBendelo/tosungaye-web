@@ -17,10 +17,10 @@ export default function Grid({ posts, onOpen, onSupport, empty, views = {}, wide
             )}
           </button>
           {p.media.urls?.length > 1 && (
-            <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white"><Images size={11} /> {p.media.urls.length}</span>
+            <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[11px] font-bold text-white"><Images size={11} /> {p.media.urls.length}</span>
           )}
           {p.media.type === "video" && (
-            <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[11px] font-bold text-white">
               {views[p.id] ? <><Eye size={11} /> {compact.format(views[p.id])}</> : <Play size={11} />}
             </span>
           )}
@@ -28,7 +28,7 @@ export default function Grid({ posts, onOpen, onSupport, empty, views = {}, wide
             type="button"
             disabled={!p.campaign.verified}
             onClick={() => onSupport(p.campaign)}
-            className="absolute bottom-1 inset-x-1 rounded-lg py-1.5 bg-emerald-600 disabled:bg-neutral-600 text-white text-[11px] font-bold"
+            className="absolute bottom-1 inset-x-1 rounded-lg py-1.5 bg-emerald-600 disabled:bg-neutral-600 text-white text-xs font-bold"
           >
             {p.campaign.verified ? "Soutenir" : "En vérification"}
           </button>

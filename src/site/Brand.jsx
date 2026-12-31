@@ -10,7 +10,7 @@ export default function Brand({ compact, tagline = "hidden min-[400px]:block" })
           <span className="block whitespace-nowrap text-[22px] font-extrabold tracking-tight text-neutral-900">
             Tosunga <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">Ye</span>
           </span>
-          <span className={`mt-1 whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-500 ${tagline}`}>L'entraide vérifiée</span>
+          <span className={`mt-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-500 ${tagline}`}>L'entraide vérifiée</span>
         </span>
       )}
     </span>

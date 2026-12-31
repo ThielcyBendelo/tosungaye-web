@@ -57,15 +57,15 @@ function Thread({ header, intro, messages, uid, account, seen, color = "bg-blue-
           return (
             <Fragment key={m.id}>
               <div className={`anim-page flex max-w-[80%] lg:max-w-[60%] flex-col ${mine ? "self-end items-end" : "self-start items-start"}`}>
-                {!mine && account && <span className="px-2 text-[10px] text-neutral-500">{account(m.sender_id)?.handle || "compte"}</span>}
-                {m.story_reply && <span className="px-2 text-[10px] text-neutral-500">{mine ? "Vous avez répondu à sa story" : "a répondu à votre story"}</span>}
+                {!mine && account && <span className="px-2 text-[11px] text-neutral-500">{account(m.sender_id)?.handle || "compte"}</span>}
+                {m.story_reply && <span className="px-2 text-[11px] text-neutral-500">{mine ? "Vous avez répondu à sa story" : "a répondu à votre story"}</span>}
                 {m.media_path && <Media path={m.media_path} type={m.media_type} />}
                 {m.body && (sticker
                   ? <p title={when(m.created_at)} className="text-4xl leading-tight">{m.body}</p>
                   : <p title={when(m.created_at)} className={`whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${mine ? `${color} text-white` : "bg-neutral-100"}`}><Body text={m.body} /></p>)}
-                {m.id === seenId && <span className="mt-0.5" title={`Vu par ${seen.name}`}><Avatar account={seen} size="w-4 h-4 text-[9px]" /></span>}
+                {m.id === seenId && <span className="mt-0.5" title={`Vu par ${seen.name}`}><Avatar account={seen} size="w-4 h-4 text-[10px]" /></span>}
               </div>
-              {gap && <p className="py-2 text-center text-[11px] font-semibold uppercase text-neutral-500">{stamp(m.created_at)}</p>}
+              {gap && <p className="py-2 text-center text-xs font-semibold uppercase text-neutral-500">{stamp(m.created_at)}</p>}
             </Fragment>
           );
         })}
@@ -127,7 +127,7 @@ export function Direct({ social, inbox, partner, invitation, onAccept, onDelete,
               <Presence account={partner} seen={seen} size="w-9 h-9 text-sm" />
               <span className="min-w-0 leading-tight">
                 <strong className="block truncate text-sm">{name}</strong>
-                {seen && <span className="text-[11px] text-neutral-500">{seen.online ? "En ligne" : `Vu il y a ${short(seen.at)}`}</span>}
+                {seen && <span className="text-xs text-neutral-500">{seen.online ? "En ligne" : `Vu il y a ${short(seen.at)}`}</span>}
               </span>
             </button>
             {!blocked && (
@@ -145,7 +145,7 @@ export function Direct({ social, inbox, partner, invitation, onAccept, onDelete,
             <span className="text-xs text-neutral-500">{friend ? "Vous êtes ami(e)s sur Tosunga Ye" : `@${partner.handle} · vous ne vous suivez pas mutuellement`}</span>
             {partner.city && <span className="text-xs text-neutral-500">Habite à {partner.city}</span>}
             <Link to={`/profil/${partner.id}`} className="mt-1 rounded-lg bg-neutral-100 px-3 py-1.5 text-xs font-bold">Voir le profil</Link>
-            <p className="mt-3 flex max-w-xs items-start gap-1.5 text-[11px] text-neutral-500">
+            <p className="mt-3 flex max-w-xs items-start gap-1.5 text-xs text-neutral-500">
               <Lock size={13} className="mt-0.5 shrink-0" />
               Connexion sécurisée et discussion réservée à vos deux comptes. Ce n'est pas un chiffrement de bout en bout : n'envoyez jamais de code PIN ni de mot de passe.
             </p>
@@ -246,7 +246,7 @@ export function Group({ social, inbox, group, onBack }) {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Users size={18} /></span>
           <span className="min-w-0 flex-1 leading-tight">
             <strong className="block truncate text-sm">{group.name}</strong>
-            <span className="block truncate text-[11px] text-neutral-500">{group.members.map((id) => (id === uid ? "vous" : social.account(id)?.handle)).filter(Boolean).join(", ")}</span>
+            <span className="block truncate text-xs text-neutral-500">{group.members.map((id) => (id === uid ? "vous" : social.account(id)?.handle)).filter(Boolean).join(", ")}</span>
           </span>
           <button type="button" onClick={leave} aria-label={owner ? "Supprimer le groupe" : "Quitter le groupe"} className="p-2 text-red-600">{owner ? <Trash2 size={19} /> : <LogOut size={19} />}</button>
         </>

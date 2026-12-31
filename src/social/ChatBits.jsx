@@ -17,7 +17,7 @@ export function Presence({ account, seen, size = "w-12 h-12 text-lg" }) {
     <span className="relative shrink-0">
       <Avatar account={account} size={size} />
       {seen?.online && <span aria-label="En ligne" className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-surface bg-green-500" />}
-      {seen && !seen.online && <span className="absolute -bottom-1 -right-2 rounded-full border border-surface bg-emerald-50 px-1 text-[9px] font-bold text-emerald-700">{short(seen.at)}</span>}
+      {seen && !seen.online && <span className="absolute -bottom-1 -right-2 rounded-full border border-surface bg-emerald-50 px-1 text-[10px] font-bold text-emerald-700">{short(seen.at)}</span>}
     </span>
   );
 }

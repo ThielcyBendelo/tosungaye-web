@@ -16,6 +16,7 @@ import Avatar from "./Avatar";
 import Explore from "./Explore";
 import Reels from "./Reels";
 import Stories from "./Stories";
+import Welcome from "./Welcome";
 import useInbox from "./useInbox";
 import { SideNav } from "./Desktop";
 import HomeDesktop from "./HomeDesktop";
@@ -114,6 +115,7 @@ export default function SocialApp() {
               />
             ) : (
               <>
+                {!social.signedIn && <Welcome />}
                 <Stories social={social} />
                 {filter !== "all" && <p className="px-3 py-2 text-xs font-bold text-neutral-500">{FILTERS[filter]}</p>}
                 <Posts {...shared} posts={feed} empty={emptyFeed} />
