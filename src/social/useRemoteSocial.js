@@ -104,7 +104,8 @@ export default function useRemoteSocial(local) {
   const [reactions, follows, favorites, notes, updates] = own;
   const accounts = users.map(toAccount);
   const account = (id) => accounts.find((a) => a.id === id);
-  const me = account(uid) || GUEST;
+  // Profil pas encore chargé : on garde le vrai identifiant, « invite » ferait échouer les requêtes.
+  const me = account(uid) || (uid ? { ...GUEST, id: uid } : GUEST);
 
   useEffect(() => {
     const profile = data?.users.find((u) => u.id === uid);
